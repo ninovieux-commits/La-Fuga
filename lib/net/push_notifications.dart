@@ -103,6 +103,55 @@ PushContent contentOf(RemoteMessage message) {
   return (title: title, body: body);
 }
 
+/// DE QUOI PARLE cette notification : `conv:<pseudo>`, `corr:<id>`, ou rien.
+///
+/// C'est ce qui permet d'en effacer UNE quand on vient de la lire, au lieu
+/// de toutes les effacer en revenant sur l'application. Nino : « une
+/// solution pourrait être de recevoir et GARDER les notifs même lorsque l'on
+/// est sur l'App » — les garder, c'est n'effacer que ce qui est lu.
+String? sujetDe(RemoteMessage message) {
+  final data = message.data;
+  final type = '${data['type'] ?? ''}'.trim();
+  final partie = '${data['game_id'] ?? ''}'.trim();
+  if (type.startsWith('corr') && partie.isNotEmpty) return 'corr:$partie';
+  for (final n in [
+    '${data['de'] ?? ''}'.trim(),
+    '${data['from'] ?? ''}'.trim(),
+    '${data['pseudo'] ?? ''}'.trim(),
+    message.notification?.title?.trim() ?? '',
+    '${data['title'] ?? ''}'.trim(),
+  ]) {
+    if (n.isNotEmpty) return 'conv:$n';
+  }
+  return null;
+}
+
+/// Faut-il annoncer SOI-MÊME un message arrivé par la socket ?
+///
+/// Nino : « je crois que les notifs se perdent lorsque l'App est ouverte et
+/// en arrière-plan. S'il n'y a pas mieux, une solution pourrait être de
+/// recevoir et garder les notifs même lorsque l'on est sur l'App. »
+///
+/// C'est exactement cela. Tant que l'application vit — même rangée derrière
+/// une autre —, sa socket reste ouverte et le serveur lui parle PAR LÀ : le
+/// message arrive donc dans l'application, et nulle part ailleurs. Rien ne
+/// se pose dans le volet, et il n'y a rien à retrouver en revenant.
+///
+/// La règle est la même que pour une notification venue de Firebase : on se
+/// tait pour ce qui est DÉJÀ SOUS LES YEUX — la conversation ouverte, au
+/// premier plan — et on annonce tout le reste.
+bool annonceDepuisLaSocket({
+  required String de,
+  required bool auPremierPlan,
+  String? conversationOuverte,
+}) {
+  final qui = de.trim();
+  if (qui.isEmpty) return false;
+  if (!auPremierPlan) return true;
+  final ouverte = conversationOuverte?.trim() ?? '';
+  return ouverte != qui;
+}
+
 /// Reçoit les messages quand l'application est en arrière-plan ou fermée.
 ///
 /// Doit rester une fonction de premier niveau : Android la rappelle dans un
@@ -147,9 +196,18 @@ class PushNotifications {
   /// L'application se croit-elle devant les yeux du joueur ?
   static bool get auPremierPlan => _auPremierPlan;
 
+  /// ON N'EFFACE PLUS TOUT EN REVENANT.
+  ///
+  /// Revenir sur l'application vidait le volet d'un coup : une annonce qu'on
+  /// n'avait pas encore lue disparaissait parce qu'on avait ouvert
+  /// l'application pour autre chose. Nino : « les notifs se perdent lorsque
+  /// l'App est ouverte [...] une solution pourrait être de recevoir et
+  /// GARDER les notifs même lorsque l'on est sur l'App. »
+  ///
+  /// Chaque annonce s'efface maintenant quand SON sujet est lu — la
+  /// conversation qu'on ouvre, la partie qu'on ouvre — voir [efface].
   static Future<void> setForeground(bool value) async {
     _auPremierPlan = value;
-    if (value) await clearAll();
   }
 
   /// Retire du volet toutes les notifications de l'application.
@@ -290,6 +348,88 @@ class PushNotifications {
     return qui.any((n) => n.isNotEmpty && n == ouverte);
   }
 
+  /// Combien de temps deux annonces identiques comptent pour une seule.
+  ///
+  /// Le même message peut arriver DEUX FOIS : par la socket, et par Firebase
+  /// si le serveur pousse aussi. Sans garde, le volet en montrerait deux.
+  static const Duration kMemeAnnonce = Duration(seconds: 30);
+
+  /// Ce qui vient d'être posé, et quand.
+  static final Map<String, DateTime> _posees = {};
+
+  /// Le numéro de la dernière annonce de chaque sujet, pour l'effacer seule.
+  static final Map<String, int> _numerosParSujet = {};
+
+  /// LE NUMÉRO D'UN SUJET NE CHANGE PAS, et c'est ce qui empêche les
+  /// doublons.
+  ///
+  /// Le serveur prévient DEUX fois quand l'application est ouverte : par la
+  /// socket et par une push (`_notify_user` fait les deux, sans condition).
+  /// Deux numéros auraient donné deux cartes dans le volet pour un seul
+  /// message. Avec le même, la seconde remplace la première — et une
+  /// conversation n'a jamais qu'une carte, comme dans les autres
+  /// messageries.
+  ///
+  /// Un hachage à nous, et non `hashCode` : celui de Dart n'est pas garanti
+  /// d'un isolat à l'autre, et les messages reçus en arrière-plan arrivent
+  /// précisément dans un autre isolat.
+  static int numeroDuSujet(String sujet) {
+    var h = 2166136261;
+    for (final c in sujet.codeUnits) {
+      h = ((h ^ c) * 16777619) & 0x7fffffff;
+    }
+    return h % 100000;
+  }
+
+  /// Vrai si la même annonce vient d'être posée — et la retient sinon.
+  static bool _dejaPosee(String cle) {
+    final maintenant = DateTime.now();
+    _posees.removeWhere((_, t) => maintenant.difference(t) > kMemeAnnonce);
+    if (_posees.containsKey(cle)) return true;
+    _posees[cle] = maintenant;
+    return false;
+  }
+
+  /// Pour les essais : on repart d'un volet vierge.
+  @visibleForTesting
+  static void oublieLesAnnonces() {
+    _posees.clear();
+    _numerosParSujet.clear();
+  }
+
+  /// Les sujets dont une annonce attend dans le volet — pour les essais.
+  @visibleForTesting
+  static Iterable<String> get sujetsEnAttente => _numerosParSujet.keys;
+
+  /// Efface l'annonce d'UN sujet : sa conversation ou sa partie vient d'être
+  /// ouverte, donc lue.
+  static Future<void> efface(String sujet) async {
+    final numero = _numerosParSujet.remove(sujet);
+    _posees.removeWhere((cle, _) => cle.startsWith('$sujet|'));
+    if (numero == null) return;
+    try {
+      await _local.cancel(numero);
+    } catch (_) {
+      // Une notification qui s'efface mal ne doit pas gêner le jeu.
+    }
+  }
+
+  /// Annonce un message reçu PAR LA SOCKET, application vivante.
+  static Future<void> montreMessage({
+    required String de,
+    required String texte,
+  }) async {
+    if (!annonceDepuisLaSocket(
+      de: de,
+      auPremierPlan: _auPremierPlan,
+      conversationOuverte: EcranCourant.conversation,
+    )) {
+      return;
+    }
+    if (texte.trim().isEmpty) return;
+    await _pose(de.trim(), texte.trim(), sujet: 'conv:${de.trim()}');
+  }
+
   /// Affiche une notification. Reprend l'icône, le salon et l'importance du
   /// service Java de Kivy.
   static Future<void> show(RemoteMessage message) async {
@@ -297,12 +437,22 @@ class PushNotifications {
     if (_auPremierPlan && dejaSousLesYeux(message)) return;
     final content = contentOf(message);
     if (!hasSomethingToSay(content)) return;
+    await _pose(content.title, content.body, sujet: sujetDe(message));
+  }
+
+  /// Pose une notification dans le volet — le seul endroit qui le fasse.
+  static Future<void> _pose(String titre, String corps, {String? sujet}) async {
+    if (_dejaPosee('${sujet ?? ''}|$titre|$corps')) return;
+    final numero = sujet == null
+        ? DateTime.now().millisecondsSinceEpoch % 100000
+        : numeroDuSujet(sujet);
+    if (sujet != null) _numerosParSujet[sujet] = numero;
     try {
       await _prepareChannel();
       await _local.show(
-        DateTime.now().millisecondsSinceEpoch % 100000,
-        content.title,
-        content.body,
+        numero,
+        titre,
+        corps,
         const NotificationDetails(
           android: AndroidNotificationDetails(
             kChannelId,

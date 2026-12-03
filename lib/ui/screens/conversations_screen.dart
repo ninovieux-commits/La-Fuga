@@ -734,11 +734,11 @@ class _ConversationScreenState extends State<ConversationScreen>
   /// tout de suite : il ne réveille personne.
   void _declareLu() {
     unawaited(widget.online.client.markRead(widget.pseudo));
-    // Et ce qui en reste dans le volet de notifications s'en va : le message
-    // est sous les yeux, l'annonce n'a plus lieu d'être. Le retour au premier
-    // plan le fait déjà — mais il ne se produit pas quand on lit sans avoir
-    // quitté l'application.
-    unawaited(PushNotifications.clearAll());
+    // Et SON annonce s'en va du volet : le message est sous les yeux. Celles
+    // des autres restent — on n'efface plus tout d'un coup, sans quoi une
+    // annonce jamais lue disparaissait parce qu'on avait ouvert
+    // l'application pour autre chose.
+    unawaited(PushNotifications.efface('conv:${widget.pseudo}'));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       widget.online.messages.markRead(widget.pseudo);

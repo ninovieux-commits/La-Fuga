@@ -53,6 +53,7 @@ import 'premove_screen.dart';
 import 'conversations_screen.dart';
 import 'game_screen.dart';
 import '../widgets/texte.dart';
+import '../../net/push_notifications.dart';
 
 class CorrGameScreen extends StatefulWidget {
   const CorrGameScreen({
@@ -214,6 +215,8 @@ class _CorrGameScreenState extends State<CorrGameScreen>
     // La partie est SOUS LES YEUX : une notification qui l'annonce n'a rien
     // à apprendre à personne, et c'est la seule qu'on taira.
     EcranCourant.ouvrePartieCorr(_g.id);
+    // Et l'annonce de cette partie s'en va du volet : on y est.
+    unawaited(PushNotifications.efface('corr:_g.id'));
     _photoAdverse = AvatarPhotos.known(_g.opponent);
     _chargerPhotoAdverse();
     _sounds.init();

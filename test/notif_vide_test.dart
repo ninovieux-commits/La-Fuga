@@ -17,7 +17,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_local_notifications_platform_interface/flutter_local_notifications_platform_interface.dart';
+import 'package:lafuga/game/enveloppe.dart';
+import 'package:lafuga/i18n/translations.dart';
 import 'package:lafuga/net/ecran_courant.dart';
+import 'package:lafuga/net/message_hub.dart';
 import 'package:lafuga/net/push_notifications.dart';
 
 /// Ce que le greffon a reçu : un appel par notification réellement posée.
@@ -41,7 +44,10 @@ class _Greffon {
             if (call.method == 'show') {
               posees.add(call.arguments as Map<Object?, Object?>);
             }
-            if (call.method == 'cancelAll') annulations++;
+            // « cancel » efface UNE annonce, « cancelAll » tout le volet.
+            if (call.method == 'cancelAll' || call.method == 'cancel') {
+              annulations++;
+            }
             // `initialize` attend un booléen : lui rendre `null` faisait
             // échouer l'appel, et tout ce qui suit ne partait jamais.
             return call.method == 'initialize' ? true : null;
@@ -126,6 +132,9 @@ void main() {
 
     setUp(() {
       greffon = _Greffon()..brancher();
+      // Deux annonces identiques comptent pour une seule pendant trente
+      // secondes : sans cet oubli, un cas effacerait le suivant.
+      PushNotifications.oublieLesAnnonces();
     });
     tearDown(() => greffon.debrancher());
 
@@ -162,6 +171,9 @@ void main() {
 
     setUp(() {
       greffon = _Greffon()..brancher();
+      // Deux annonces identiques comptent pour une seule pendant trente
+      // secondes : sans cet oubli, un cas effacerait le suivant.
+      PushNotifications.oublieLesAnnonces();
     });
     tearDown(() async {
       greffon.debrancher();
@@ -254,14 +266,46 @@ void main() {
       expect(greffon.posees.length, 1);
     });
 
-    testWidgets('revenir dessus efface celles qui attendaient', (tester) async {
+    // Nino : « je crois que les notifs se perdent lorsque l'App est ouverte
+    // [...] une solution pourrait être de recevoir et GARDER les notifs même
+    // lorsque l'on est sur l'App. » Revenir sur l'application vidait le volet
+    // d'un coup : une annonce jamais lue disparaissait parce qu'on avait
+    // ouvert l'application pour autre chose.
+    testWidgets('revenir dessus ne les efface plus', (tester) async {
       await PushNotifications.setForeground(false);
+      await PushNotifications.show(
+        _message(titre: 'celia', corps: 'coucou', data: {'de': 'celia'}),
+      );
       greffon.annulations = 0;
+
       await PushNotifications.setForeground(true);
+
       expect(
         greffon.annulations,
-        greaterThan(0),
-        reason: 'le volet garde des notifications déjà lues',
+        0,
+        reason: 'ce qui n est pas lu doit rester dans le volet',
+      );
+      expect(PushNotifications.sujetsEnAttente, contains('conv:celia'));
+    });
+
+    testWidgets('mais ouvrir SA conversation efface la sienne', (tester) async {
+      await PushNotifications.setForeground(false);
+      await PushNotifications.show(
+        _message(titre: 'celia', corps: 'coucou', data: {'de': 'celia'}),
+      );
+      await PushNotifications.show(
+        _message(titre: 'mesange', corps: 'salut', data: {'de': 'mesange'}),
+      );
+      greffon.annulations = 0;
+
+      await PushNotifications.efface('conv:celia');
+
+      expect(greffon.annulations, 1, reason: 'une seule, pas toutes');
+      expect(PushNotifications.sujetsEnAttente, isNot(contains('conv:celia')));
+      expect(
+        PushNotifications.sujetsEnAttente,
+        contains('conv:mesange'),
+        reason: 'celle qu on n a pas lue reste',
       );
     });
 
@@ -277,6 +321,140 @@ void main() {
         1,
         reason: 'la garde du premier plan mange tout',
       );
+    });
+  });
+
+  // Nino : « je crois que les notifs se perdent lorsque l'App est ouverte et
+  // en arrière-plan. S'il n'y a pas mieux, une solution pourrait être de
+  // recevoir et garder les notifs même lorsque l'on est sur l'App. »
+  //
+  // Tant que l'application vit — même rangée derrière une autre — sa socket
+  // reste ouverte et le serveur lui parle PAR LÀ : le message arrive dans
+  // l'application, et rien ne se pose dans le volet.
+  group('Ce qui arrive par la socket', () {
+    late _Greffon greffon;
+
+    setUp(() {
+      greffon = _Greffon()..brancher();
+      PushNotifications.oublieLesAnnonces();
+      EcranCourant.oublie();
+    });
+    tearDown(() async {
+      greffon.debrancher();
+      EcranCourant.oublie();
+      await PushNotifications.setForeground(false);
+    });
+
+    test('la règle : tout, sauf ce qui est sous les yeux', () {
+      expect(
+        annonceDepuisLaSocket(de: 'celia', auPremierPlan: false),
+        isTrue,
+        reason: 'application derrière : rien ne s affiche tout seul',
+      );
+      expect(
+        annonceDepuisLaSocket(
+          de: 'celia',
+          auPremierPlan: true,
+          conversationOuverte: 'celia',
+        ),
+        isFalse,
+        reason: 'on la lit : l annoncer n aurait aucun sens',
+      );
+      expect(
+        annonceDepuisLaSocket(
+          de: 'mesange',
+          auPremierPlan: true,
+          conversationOuverte: 'celia',
+        ),
+        isTrue,
+        reason: 'une autre conversation s annonce, même application ouverte',
+      );
+      expect(annonceDepuisLaSocket(de: '  ', auPremierPlan: false), isFalse);
+    });
+
+    testWidgets('un message reçu derrière se pose dans le volet', (
+      tester,
+    ) async {
+      await PushNotifications.setForeground(false);
+      final hub = MessageHub();
+
+      hub.receive({'de': 'celia', 'texte': 'tu joues quand ?'});
+      await tester.pump();
+
+      expect(greffon.posees.length, 1);
+      expect(greffon.posees.single['title'], 'celia');
+      expect(greffon.posees.single['body'], 'tu joues quand ?');
+      expect(PushNotifications.sujetsEnAttente, contains('conv:celia'));
+    });
+
+    testWidgets('mais pas celui de la conversation ouverte', (tester) async {
+      await PushNotifications.setForeground(true);
+      EcranCourant.conversation = 'celia';
+      final hub = MessageHub();
+
+      hub.receive({'de': 'celia', 'texte': 'coucou'});
+      await tester.pump();
+
+      expect(greffon.posees, isEmpty);
+    });
+
+    testWidgets('et le même message, deux fois, n en fait qu une', (
+      tester,
+    ) async {
+      await PushNotifications.setForeground(false);
+      final hub = MessageHub();
+
+      // Par la socket, puis par Firebase : c'est le même message.
+      hub.receive({'de': 'celia', 'texte': 'coucou'});
+      await tester.pump();
+      await PushNotifications.show(
+        _message(titre: 'celia', corps: 'coucou', data: {'de': 'celia'}),
+      );
+
+      expect(
+        greffon.posees.length,
+        1,
+        reason: 'le volet en montrerait deux pour un seul message',
+      );
+    });
+
+    // Le serveur prévient DEUX fois quand l'application est ouverte : par la
+    // socket et par une push. Les deux cartes portent le même numéro, donc
+    // la seconde remplace la première au lieu de s'empiler.
+    testWidgets('les deux annonces d un même sujet portent un seul numéro', (
+      tester,
+    ) async {
+      await PushNotifications.setForeground(false);
+      final hub = MessageHub();
+
+      hub.receive({'de': 'celia', 'texte': kJetonEnveloppe});
+      await tester.pump();
+      // La push du serveur, dont le texte n'est pas tout à fait le nôtre.
+      await PushNotifications.show(
+        _message(
+          titre: 'celia',
+          corps: 'vous a envoye une enveloppe',
+          data: {'de': 'celia'},
+        ),
+      );
+
+      final numeros = greffon.posees.map((p) => p['id']).toSet();
+      expect(
+        numeros,
+        hasLength(1),
+        reason: 'deux numéros feraient deux cartes pour un seul envoi',
+      );
+      expect(numeros.single, PushNotifications.numeroDuSujet('conv:celia'));
+    });
+
+    testWidgets('une enveloppe se dit en toutes lettres', (tester) async {
+      await PushNotifications.setForeground(false);
+      final hub = MessageHub();
+
+      hub.receive({'de': 'celia', 'texte': kJetonEnveloppe});
+      await tester.pump();
+
+      expect(greffon.posees.single['body'], T('a envoyé une enveloppe'));
     });
   });
 

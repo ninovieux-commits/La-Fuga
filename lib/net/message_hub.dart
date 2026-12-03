@@ -12,7 +12,10 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../game/enveloppe.dart';
+import '../i18n/translations.dart';
 import 'messages.dart';
+import 'push_notifications.dart';
 import 'online_client.dart';
 import 'socket_client.dart';
 
@@ -89,13 +92,33 @@ class MessageHub extends ChangeNotifier {
   void receive(Map<String, dynamic> data) {
     final from = '${data['de'] ?? ''}'.trim();
     if (from.isEmpty) return;
+    final texte = '${data['texte'] ?? ''}';
     _unread[from] = (_unread[from] ?? 0) + 1;
     _incoming.add((
       from: from,
-      text: '${data['texte'] ?? ''}',
+      text: texte,
       quand: dateDuMessage(data['created_at']),
     ));
     notifyListeners();
+    // ET LE VOLET EN GARDE UNE TRACE. Nino : « je crois que les notifs se
+    // perdent lorsque l'App est ouverte et en arrière-plan. [...] une
+    // solution pourrait être de recevoir et garder les notifs même lorsque
+    // l'on est sur l'App. »
+    //
+    // Tant que l'application vit, sa socket reste ouverte et le message
+    // arrive PAR LÀ : il ne passe par aucune notification, et il n'y a rien
+    // à retrouver en revenant. On la pose donc soi-même, sauf si la
+    // conversation est sous les yeux.
+    unawaited(
+      PushNotifications.montreMessage(
+        de: from,
+        // Une enveloppe n'a pas de texte : elle se dit en toutes lettres,
+        // comme dans la liste des conversations.
+        texte: texte.trim() == kJetonEnveloppe
+            ? T('a envoyé une enveloppe')
+            : texte,
+      ),
+    );
   }
 
   /// Relit les non-lus auprès du serveur.
@@ -139,6 +162,8 @@ class MessageHub extends ChangeNotifier {
 
   /// La conversation avec [pseudo] vient d'être lue.
   void markRead(String pseudo) {
+    // Lu, donc plus rien à annoncer pour LUI — les autres restent.
+    unawaited(PushNotifications.efface('conv:$pseudo'));
     if (_unread.remove(pseudo) == null) return;
     notifyListeners();
   }
