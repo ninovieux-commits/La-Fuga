@@ -352,6 +352,42 @@ void main() {
       expect(g.disconnectGrace, isNull);
     });
 
+    // Nino : « lorsque je me déconnecte durant une partie [...] si je me
+    // reconnecte je suis toujours obligé d'abandonner la partie. » Le
+    // serveur envoie l'état au joueur qui revient — tous les coups, et les
+    // deux pendules — et personne ne l'écoutait : l'application gardait le
+    // plateau du moment où le réseau a lâché.
+    test('une reconnexion rejoue la partie et rend les pendules', () {
+      final socket = FakeSocket();
+      final g = makeGame(socket: socket, cadence: Cadence.quinze);
+      expect(g.game.history, isEmpty);
+
+      socket.emit(FugaEvents.etatPartie, {
+        'moves_text': 'Do2-Do3\nDo7-Do6',
+        'clock_blanc': 742,
+        'clock_noir': 801,
+      });
+
+      expect(g.game.history, hasLength(2));
+      expect(g.game.turn, Camp.blanc, reason: 'deux demi-coups joués');
+      expect(g.clock.remainingFor(Camp.blanc), 742);
+      expect(g.clock.remainingFor(Camp.noir), 801);
+    });
+
+    test('une notation illisible laisse le plateau tel quel', () {
+      final socket = FakeSocket();
+      final g = makeGame(socket: socket);
+      socket.emit(FugaEvents.etatPartie, {'moves_text': 'Do2-Do3'});
+      expect(g.game.history, hasLength(1));
+
+      socket.emit(FugaEvents.etatPartie, {'moves_text': 'Do2-Do3\nn importe'});
+      expect(
+        g.game.history,
+        hasLength(1),
+        reason: 'mieux vaut la position qu on avait qu une fausse',
+      );
+    });
+
     test('le chat va dans les deux sens', () {
       final socket = FakeSocket();
       final g = makeGame(socket: socket);

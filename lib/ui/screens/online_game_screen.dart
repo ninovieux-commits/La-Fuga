@@ -31,6 +31,7 @@ import '../../net/scores_directs.dart';
 import '../../net/online_service.dart';
 import '../../net/profils_connus.dart';
 import '../../net/resolution_profil.dart';
+import '../../net/melos_connus.dart';
 import '../../state/settings.dart';
 import '../../theme/themes.dart';
 import 'conversations_screen.dart';
@@ -362,6 +363,11 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
     }
     if (event == OnlineEvent.opponentPresence) _suitLaDeconnexion();
     if (event == OnlineEvent.nextGameStarted) {
+      // LES DEUX CLASSEMENTS REPARTENT DU PROFIL : la partie qui vient de
+      // finir les a déplacés, et ceux que porte la nouvelle partie sont
+      // ceux du début du match.
+      unawaited(OnlineService.instance.relitMelo());
+      unawaited(_chargerPhotoAdverse());
       _batteurDeLaDeco?.cancel();
       _batteurDeLaDeco = null;
       _resteALAdversaire = null;
@@ -707,11 +713,19 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
     // choisi au moment d'entrer dans la file. Le mien venait de ma session,
     // qui porte les deux — on y prenait toujours le standard.
     final session = OnlineService.instance.session;
+    // ET CELUI D'AUJOURD'HUI, pas celui du début du match. Nino : « le mélo
+    // affiché durant les parties en direct n'est pas le bon », pour les deux
+    // joueurs, « à partir de la deuxième ». Le chiffre que porte la partie
+    // est celui que le serveur a mis dans `partie_trouvee` : juste quand le
+    // match commence, et figé ensuite — alors que la partie qui vient de
+    // finir a justement déplacé les deux classements. On préfère donc ce que
+    // dit le profil, relu au début de chaque partie.
     final melo = isMine
         ? (_g.newMelo ??
               (_estRandom ? session?.meloRandom : session?.melo) ??
               1500)
-        : _g.info.opponentMelo;
+        : (MelosConnus.duMode(_g.info.opponent, random: _estRandom) ??
+              _g.info.opponentMelo);
     // LE NOM N'EST QUE LE NOM. Le décompte d'abandon s'affiche à part, dans
     // l'avis au-dessus du plateau — voir [_avisDeLaDeco].
     final label = isMine ? widget.myPseudo : _g.info.opponent;

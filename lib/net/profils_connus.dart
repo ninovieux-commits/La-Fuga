@@ -7,9 +7,10 @@
 /// cache ajouté d'un côté manquait de l'autre : elle est écrite ici, une
 /// fois.
 ///
-/// (Les deux classements y ont figuré une journée, le temps que le serveur
-/// apprenne à envoyer celui du mode joué. Il le fait depuis le 15 octobre,
-/// et l'écran de jeu reprend le chiffre que la partie porte.)
+/// (Les deux classements en étaient sortis : le serveur envoie celui du mode
+/// joué dans `partie_trouvee`, et l'écran de jeu reprenait ce chiffre-là. Il
+/// est juste quand le match commence et ne bouge plus ensuite — voir
+/// [MelosConnus] : ils sont donc revenus.)
 library;
 
 import 'package:flutter/foundation.dart';
@@ -18,6 +19,7 @@ import 'avatar_photos.dart';
 import 'decors_connus.dart';
 import 'devises_connues.dart';
 import 'favoris_connus.dart';
+import 'melos_connus.dart';
 import 'profile.dart';
 import 'scores_directs.dart';
 
@@ -48,6 +50,10 @@ void retiensProfil(String pseudo, Profile profil) {
   DevisesConnues.retiens(pseudo, profil.description);
   FavorisConnus.instance.retiens(pseudo, profil.isFavorite);
   ScoresDirects.remember(pseudo, profil.direct);
+  MelosConnus.remember(pseudo, (
+    melo: profil.melo,
+    meloRandom: profil.meloRandom,
+  ));
   if (_empreinte(pseudo) != avant) (profilsConnus as _Profils).previens();
 }
 
@@ -60,5 +66,6 @@ String _empreinte(String pseudo) {
     DevisesConnues.connue(pseudo),
     FavorisConnus.instance.connu(pseudo),
     direct == null ? '' : '${direct.mine}-${direct.theirs}',
+    '${MelosConnus.connu(pseudo)}',
   ].join('\u0000');
 }

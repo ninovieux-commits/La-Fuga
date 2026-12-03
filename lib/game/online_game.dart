@@ -202,6 +202,7 @@ class OnlineGame {
     FugaEvents.matchContinue: _onMatchContinue,
     FugaEvents.matchOver: _onMatchOver,
     FugaEvents.adversairePret: _onOpponentReady,
+    FugaEvents.etatPartie: _onEtatPartie,
   };
 
   void _bind() => _listeners.forEach(socket.on);
@@ -280,6 +281,41 @@ class OnlineGame {
     newOpponentMelo = (d['son_melo'] as num?)?.toInt();
     opponentMeloDelta = (d['son_delta'] as num?)?.toInt();
     _notify(OnlineEvent.meloUpdated);
+  }
+
+  /// L'ÉTAT DE LA PARTIE, APRÈS UNE RECONNEXION.
+  ///
+  /// Le serveur l'envoie au joueur qui revient : tous les coups joués depuis
+  /// le début, et ce qu'il reste aux deux pendules. Personne ne l'écoutait —
+  /// l'application gardait donc le plateau et les chronos qu'elle avait au
+  /// moment où le réseau a lâché, et les coups joués pendant ce temps
+  /// n'existaient pas pour elle. Kivy, lui, le rejouait (`_on_etat_partie`).
+  ///
+  /// On rejoue depuis la position de départ plutôt que d'ajouter la fin :
+  /// c'est la seule façon d'être sûr d'arriver à la position du serveur,
+  /// quoi qu'on ait manqué.
+  void _onEtatPartie(Map<String, dynamic> d) {
+    final texte = '${d['moves_text'] ?? ''}';
+    final notations = [
+      for (final n in texte.split('\n'))
+        if (n.trim().isNotEmpty) n.trim(),
+    ];
+    final neuf = MoveController(board: _boardFor(info));
+    for (final n in notations) {
+      final coup = resolveNotation(neuf.board, neuf.turn, n);
+      // Une notation qu'on ne sait pas rejouer arrête la reconstruction : la
+      // suite se jouerait sur une position fausse, ce qui est pire que de
+      // garder celle qu'on avait.
+      if (coup == null) return;
+      neuf.applyGeneratedMove(coup);
+    }
+    game = neuf;
+    pendingHighlight = null;
+    final blanc = (d['clock_blanc'] as num?)?.toInt();
+    final noir = (d['clock_noir'] as num?)?.toInt();
+    if (blanc != null) clock.setRemaining(Camp.blanc, blanc);
+    if (noir != null) clock.setRemaining(Camp.noir, noir);
+    _notify(OnlineEvent.boardChanged);
   }
 
   void _onMatchContinue(Map<String, dynamic> d) {
