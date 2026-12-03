@@ -108,7 +108,6 @@
   "Échec de la proposition.": "提案に失敗しました。",
   "Échec.": "失敗しました。",
   "  (égalité)": "  （同点）",
-  "%s (déco %ds)": "%s（切断 %d秒）",
   "  •  Ultime partie pour {loser}": "  •  {loser} の最終対局",
   "papatte (adversaire bloqué)": "papatte（相手が動けない）",
   "Clique sur « Partie suivante ».": "「次の対局」を押してください。",
@@ -120,7 +119,6 @@
   "Proposition de nulle envoyée.\nVotre adversaire la verra en ouvrant la partie.": "引き分けの申し出を送信しました。\n相手が対局を開くと表示されます。",
   "Adversaire": "相手",
   "L'adversaire": "相手",
-  "%s (abandon…)": "%s（投了…）",
   "Nulle": "引き分け",
   "Match nul !": "引き分け！",
   "Partie nulle": "引き分け",
@@ -609,5 +607,7 @@
   "Nouveau": "新規",
   "Nouveau message": "新しいメッセージ",
   "Actions :": "アクション：",
-  "Défier %s": "%s に挑戦"
+  "Défier %s": "%s に挑戦",
+  "%s : connexion perdue — abandon dans %d s": "%s：接続が切れました — %d 秒後に投了",
+  "%s : connexion perdue — abandon imminent": "%s：接続が切れました — まもなく投了"
 }

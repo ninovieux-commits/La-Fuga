@@ -49,6 +49,7 @@ import '../widgets/pause_dialog.dart';
 import '../widgets/player_panel.dart';
 import '../widgets/slide_animation.dart';
 import '../widgets/texte.dart';
+import '../scale.dart';
 
 class OnlineGameScreen extends StatefulWidget {
   const OnlineGameScreen({
@@ -224,6 +225,7 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
     _ecouteEnveloppes?.cancel();
     unawaited(_bulles.close());
     _guetDuMelo?.cancel();
+    _batteurDeLaDeco?.cancel();
     _ligneDuMelo.dispose();
     _sounds.dispose();
     _g.dispose();
@@ -279,6 +281,71 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
   /// va chercher le mélo nous-même.
   Timer? _guetDuMelo;
 
+  /// CE QUI RESTE À L'ADVERSAIRE PARTI, en secondes — et qui descend.
+  ///
+  /// Le serveur annonce le délai UNE FOIS, avec `adversaire_deconnecte` :
+  /// « il lui reste soixante secondes ». Personne ne le faisait descendre, si
+  /// bien que le nombre restait figé à soixante jusqu'à la fin — un décompte
+  /// qui ne décompte pas. C'est cette pendule-ci qui le fait.
+  int? _resteALAdversaire;
+  Timer? _batteurDeLaDeco;
+
+  /// Suit la présence de l'adversaire : part le décompte, ou l'arrête.
+  void _suitLaDeconnexion() {
+    _batteurDeLaDeco?.cancel();
+    _batteurDeLaDeco = null;
+    if (_g.opponentConnected) {
+      _resteALAdversaire = null;
+      return;
+    }
+    _resteALAdversaire = _g.disconnectGrace;
+    if (_resteALAdversaire == null) return;
+    _batteurDeLaDeco = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      final reste = (_resteALAdversaire ?? 0) - 1;
+      setState(() => _resteALAdversaire = reste > 0 ? reste : 0);
+      if (reste <= 0) t.cancel();
+    });
+  }
+
+  /// L'AVIS DE DÉCONNEXION, À PART DU PSEUDO.
+  ///
+  /// Nino : « quand un adversaire se déconnecte, on ne voit pas le compte à
+  /// rebours d'abandon auto pour déconnexion, il faut le mettre à part du
+  /// pseudo du joueur. » Il était collé au nom — « Ana (déco 60s) » —, donc
+  /// dans une ligne qui s'abrège par la fin : sur un pseudo un peu long,
+  /// l'ellipse mangeait précisément le décompte. Il tenait en plus sa
+  /// visibilité d'une encre rouge, que la règle du blanc a emportée.
+  ///
+  /// Il prend donc la place de l'avis, entre les touches du haut et le
+  /// plateau : toute la largeur, un fond rouge, et personne à bousculer.
+  Widget? _avisDeLaDeco() {
+    if (_g.opponentConnected || _g.game.gameOver) return null;
+    final reste = _resteALAdversaire;
+    final texte = reste == null || reste <= 0
+        ? T(
+            '%s : connexion perdue — abandon imminent',
+          ).replaceFirst('%s', _g.info.opponent)
+        : T(
+            '%s : connexion perdue — abandon dans %d s',
+          ).replaceFirst('%s', _g.info.opponent).replaceFirst('%d', '$reste');
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(vertical: S(5), horizontal: S(12)),
+      color: kResignRed,
+      child: Texte(
+        texte,
+        textAlign: TextAlign.center,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontSize: SF(13), fontWeight: FontWeight.bold),
+      ),
+    );
+  }
+
   /// Combien de temps on attend l'annonce avant d'aller voir soi-même.
   ///
   /// Six secondes : l'annonce arrive d'ordinaire dans la seconde, et six
@@ -293,7 +360,11 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
     if (event == OnlineEvent.drawOffered && _g.drawOffered) {
       _askDraw();
     }
+    if (event == OnlineEvent.opponentPresence) _suitLaDeconnexion();
     if (event == OnlineEvent.nextGameStarted) {
+      _batteurDeLaDeco?.cancel();
+      _batteurDeLaDeco = null;
+      _resteALAdversaire = null;
       _endShown = false;
       _guetDuMelo?.cancel();
       _ligneDuMelo.value = null;
@@ -536,6 +607,7 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
             palette: paletteDe(_g.info.opponent),
             mienne: palette,
           ),
+          notice: _avisDeLaDeco(),
           topBar: GameTopBar(
             palette: palette,
             color: _campColor(palette, topCamp),
@@ -640,20 +712,9 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
               (_estRandom ? session?.meloRandom : session?.melo) ??
               1500)
         : _g.info.opponentMelo;
-    var label = isMine ? widget.myPseudo : _g.info.opponent;
-    var nameColor = kPanelInk;
-
-    // Adversaire déconnecté : son nom porte le décompte, en rouge — c'est lui
-    // qui perd le match si le compte arrive à zéro.
-    if (!isMine && !_g.opponentConnected) {
-      final delay = _g.disconnectGrace;
-      label = delay == null || delay <= 0
-          ? T('%s (abandon…)').replaceFirst('%s', _g.info.opponent)
-          : T(
-              '%s (déco %ds)',
-            ).replaceFirst('%s', _g.info.opponent).replaceFirst('%d', '$delay');
-      nameColor = const Color.fromRGBO(230, 102, 102, 1);
-    }
+    // LE NOM N'EST QUE LE NOM. Le décompte d'abandon s'affiche à part, dans
+    // l'avis au-dessus du plateau — voir [_avisDeLaDeco].
+    final label = isMine ? widget.myPseudo : _g.info.opponent;
 
     String? subtitle;
     if (isMine && _g.meloDelta != null) {
@@ -667,7 +728,6 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
 
     return PlayerPanel(
       name: label,
-      nameColor: nameColor,
       // LA FICHE, la même partout. Nino : « lors d'une partie en direct, ce
       // popup doit avoir la touche défier […] désactivée » — on joue déjà
       // contre lui, et on ne quitte pas une partie en direct pour en lancer

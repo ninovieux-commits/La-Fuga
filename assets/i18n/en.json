@@ -108,7 +108,6 @@
   "Échec de la proposition.": "The offer failed.",
   "Échec.": "Failed.",
   "  (égalité)": "  (tie)",
-  "%s (déco %ds)": "%s (disc. %ds)",
   "  •  Ultime partie pour {loser}": "  •  Last game for {loser}",
   "papatte (adversaire bloqué)": "papatte (opponent blocked)",
   "Clique sur « Partie suivante ».": "Tap “Next game”.",
@@ -120,7 +119,6 @@
   "Proposition de nulle envoyée.\nVotre adversaire la verra en ouvrant la partie.": "Draw offer sent.\nYour opponent will see it when opening the game.",
   "Adversaire": "Opponent",
   "L'adversaire": "The opponent",
-  "%s (abandon…)": "%s (resigns…)",
   "Nulle": "Draw",
   "Match nul !": "Draw!",
   "Partie nulle": "Draw",
@@ -609,5 +607,7 @@
   "Nouveau": "New",
   "Nouveau message": "New message",
   "Actions :": "Actions:",
-  "Défier %s": "Challenge %s"
+  "Défier %s": "Challenge %s",
+  "%s : connexion perdue — abandon dans %d s": "%s: connection lost — resign in %ds",
+  "%s : connexion perdue — abandon imminent": "%s: connection lost — resigning now"
 }

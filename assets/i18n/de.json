@@ -108,7 +108,6 @@
   "Échec de la proposition.": "Angebot fehlgeschlagen.",
   "Échec.": "Fehlgeschlagen.",
   "  (égalité)": "  (Gleichstand)",
-  "%s (déco %ds)": "%s (getr. %ds)",
   "  •  Ultime partie pour {loser}": "  •  Letzte Partie für {loser}",
   "papatte (adversaire bloqué)": "papatte (Gegner blockiert)",
   "Clique sur « Partie suivante ».": "Tippe auf „Nächste Partie“.",
@@ -120,7 +119,6 @@
   "Proposition de nulle envoyée.\nVotre adversaire la verra en ouvrant la partie.": "Remisangebot gesendet.\nDein Gegner sieht es beim Öffnen der Partie.",
   "Adversaire": "Gegner",
   "L'adversaire": "Der Gegner",
-  "%s (abandon…)": "%s (gibt auf…)",
   "Nulle": "Remis",
   "Match nul !": "Unentschieden!",
   "Partie nulle": "Remis",
@@ -609,5 +607,7 @@
   "Nouveau": "Neu",
   "Nouveau message": "Neue Nachricht",
   "Actions :": "Aktionen:",
-  "Défier %s": "%s herausfordern"
+  "Défier %s": "%s herausfordern",
+  "%s : connexion perdue — abandon dans %d s": "%s: Verbindung verloren — Aufgabe in %d s",
+  "%s : connexion perdue — abandon imminent": "%s: Verbindung verloren — Aufgabe steht bevor"
 }

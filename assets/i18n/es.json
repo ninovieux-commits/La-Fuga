@@ -108,7 +108,6 @@
   "Échec de la proposition.": "La oferta falló.",
   "Échec.": "Falló.",
   "  (égalité)": "  (empate)",
-  "%s (déco %ds)": "%s (desc. %ds)",
   "  •  Ultime partie pour {loser}": "  •  Última partida para {loser}",
   "papatte (adversaire bloqué)": "papatte (rival bloqueado)",
   "Clique sur « Partie suivante ».": "Pulsa «Siguiente partida».",
@@ -120,7 +119,6 @@
   "Proposition de nulle envoyée.\nVotre adversaire la verra en ouvrant la partie.": "Oferta de tablas enviada.\nTu rival la verá al abrir la partida.",
   "Adversaire": "Rival",
   "L'adversaire": "El rival",
-  "%s (abandon…)": "%s (abandona…)",
   "Nulle": "Tablas",
   "Match nul !": "¡Tablas!",
   "Partie nulle": "Tablas",
@@ -609,5 +607,7 @@
   "Nouveau": "Nuevo",
   "Nouveau message": "Nuevo mensaje",
   "Actions :": "Acciones:",
-  "Défier %s": "Desafiar a %s"
+  "Défier %s": "Desafiar a %s",
+  "%s : connexion perdue — abandon dans %d s": "%s: conexión perdida — abandono en %d s",
+  "%s : connexion perdue — abandon imminent": "%s: conexión perdida — abandono inminente"
 }

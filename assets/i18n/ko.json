@@ -108,7 +108,6 @@
   "Échec de la proposition.": "제안에 실패했습니다.",
   "Échec.": "실패했습니다.",
   "  (égalité)": "  (동점)",
-  "%s (déco %ds)": "%s (연결 끊김 %d초)",
   "  •  Ultime partie pour {loser}": "  •  {loser}의 마지막 대국",
   "papatte (adversaire bloqué)": "papatte (상대 봉쇄)",
   "Clique sur « Partie suivante ».": "“다음 대국”을 누르세요.",
@@ -120,7 +119,6 @@
   "Proposition de nulle envoyée.\nVotre adversaire la verra en ouvrant la partie.": "무승부 제안을 보냈습니다.\n상대가 대국을 열면 보게 됩니다.",
   "Adversaire": "상대",
   "L'adversaire": "상대",
-  "%s (abandon…)": "%s (기권…)",
   "Nulle": "무승부",
   "Match nul !": "무승부!",
   "Partie nulle": "무승부",
@@ -609,5 +607,7 @@
   "Nouveau": "새로",
   "Nouveau message": "새 메시지",
   "Actions :": "작업:",
-  "Défier %s": "%s에게 도전"
+  "Défier %s": "%s에게 도전",
+  "%s : connexion perdue — abandon dans %d s": "%s: 연결 끊김 — %d초 후 기권",
+  "%s : connexion perdue — abandon imminent": "%s: 연결 끊김 — 곧 기권"
 }

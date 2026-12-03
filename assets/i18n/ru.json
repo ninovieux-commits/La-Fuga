@@ -108,7 +108,6 @@
   "Échec de la proposition.": "Не удалось отправить предложение.",
   "Échec.": "Ошибка.",
   "  (égalité)": "  (равенство)",
-  "%s (déco %ds)": "%s (отключён %dс)",
   "  •  Ultime partie pour {loser}": "  •  Последняя партия для {loser}",
   "papatte (adversaire bloqué)": "papatte (соперник заблокирован)",
   "Clique sur « Partie suivante ».": "Нажмите «Следующая партия».",
@@ -120,7 +119,6 @@
   "Proposition de nulle envoyée.\nVotre adversaire la verra en ouvrant la partie.": "Предложение ничьей отправлено.\nСоперник увидит его, открыв партию.",
   "Adversaire": "Соперник",
   "L'adversaire": "Соперник",
-  "%s (abandon…)": "%s (сдаётся…)",
   "Nulle": "Ничья",
   "Match nul !": "Ничья!",
   "Partie nulle": "Ничья",
@@ -609,5 +607,7 @@
   "Nouveau": "Новое",
   "Nouveau message": "Новое сообщение",
   "Actions :": "Действия:",
-  "Défier %s": "Вызвать %s"
+  "Défier %s": "Вызвать %s",
+  "%s : connexion perdue — abandon dans %d s": "%s: соединение потеряно — сдача через %d с",
+  "%s : connexion perdue — abandon imminent": "%s: соединение потеряно — сдача вот-вот"
 }

@@ -48,6 +48,15 @@ const int kPartsBandeauJoueur = 12;
 /// des coups, en bas.
 const int kPartsBarre = 7;
 
+/// Parts d'un AVIS — la bande qui prévient, entre les touches du haut et le
+/// plateau : « lecture interrompue au coup 12 », « connexion perdue ».
+///
+/// Elle PREND SA PLACE AU PLATEAU, comme les bandeaux prennent la leur :
+/// posée sans rien retrancher, elle poussait la colonne hors de l'écran — 22
+/// points de trop, mesurés. Cinq parts tiennent une ligne, marges comprises,
+/// jusqu'aux plus gros réglages de police.
+const int kPartsAvis = 5;
+
 /// Hauteur d'un bandeau fin, en pixels logiques.
 ///
 /// Le tuto s'en sert pour que sa rangée du haut ait l'épaisseur de celle
@@ -229,6 +238,9 @@ class _GameLayoutState extends State<GameLayout> with SuitLesReglages {
       // l'écran jusqu'en bas ; un pincement vers l'intérieur rend tout.
       final avecBandeaux = !_immersion;
       final bar = avecBandeaux ? barre : 0.0;
+      final avis = widget.notice != null && avecBandeaux
+          ? unit * kPartsAvis
+          : 0.0;
       var top = widget.topPanel == null || !avecBandeaux
           ? 0.0
           : (widget.topHeight ?? unit * kPartsBandeauJoueur);
@@ -256,7 +268,8 @@ class _GameLayoutState extends State<GameLayout> with SuitLesReglages {
           widget.bottomHeight == null &&
           top + bottom > 0) {
         final naturel = box.maxWidth * kExtRows / kCols;
-        final manque = top + bottom + naturel - (box.maxHeight - 2 * bar);
+        final manque =
+            top + bottom + naturel - (box.maxHeight - 2 * bar - avis);
         // ET SEULEMENT SI CELA SUFFIT. Sur une tablette, large, le plateau
         // dépasse de bien plus que ce que les bandeaux peuvent céder : les
         // rétrécir quand même les abîmerait sans rien régler — le « ∞ » du
@@ -278,7 +291,7 @@ class _GameLayoutState extends State<GameLayout> with SuitLesReglages {
         }
       }
 
-      final board = box.maxHeight - 2 * bar - top - bottom;
+      final board = box.maxHeight - 2 * bar - top - bottom - avis;
 
       return GestureDetector(
         // `opaque` : le fond entre les bandeaux compte lui aussi, et le
@@ -293,7 +306,8 @@ class _GameLayoutState extends State<GameLayout> with SuitLesReglages {
             Column(
               children: [
                 if (avecBandeaux) SizedBox(height: bar, child: widget.topBar),
-                if (widget.notice != null && avecBandeaux) widget.notice!,
+                if (widget.notice != null && avecBandeaux)
+                  SizedBox(height: avis, child: widget.notice!),
                 if (widget.topPanel != null && avecBandeaux)
                   SizedBox(
                     height: top,
@@ -331,7 +345,7 @@ class _GameLayoutState extends State<GameLayout> with SuitLesReglages {
               ],
             ),
             Positioned(
-              top: bar + top,
+              top: bar + avis + top,
               left: 0,
               right: 0,
               height: board,
