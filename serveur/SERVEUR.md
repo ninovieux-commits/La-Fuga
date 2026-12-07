@@ -981,6 +981,7 @@ cache pas.
 | `patch_profil_parties.py` | `/corr_list_public` : les parties en cours d'un autre joueur, sur son profil |
 | `tests/` | tous les tests de cette page (`tests/README.md`) |
 | `patch_suppression_compte.py` | la suppression de compte, la page web `/suppression` et la politique de confidentialité |
+| `patch_fin_en_attente.py` | le verdict d'une partie perdue pendant une déconnexion attend, en base, celui qui revient |
 | `etat_des_patchs.py` | ce que le serveur porte déjà, patch par patch (voir ci-dessous) |
 
 ## Savoir ce que le serveur porte déjà

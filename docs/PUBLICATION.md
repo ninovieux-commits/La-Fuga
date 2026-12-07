@@ -71,11 +71,17 @@ Firebase voit passer les notifications, et comment effacer son compte.
 En ligne depuis le 7 décembre 2026. **L'adresse reste à déclarer dans la
 fiche du Play Store** : c'est un champ du formulaire, pas du code.
 
-### 3. La fiche
+### 3. La fiche — les textes sont ÉCRITS
 
-Deux textes (80 et 4000 signes), une icône 512×512, une bannière 1024×500, et
-au moins deux captures par format d'écran. Les captures se fabriquent avec les
-outils d'aperçu du dépôt : ce sont de vraies images de l'application.
+`docs/FICHE.md` porte la description courte (75 signes, limite 80) et la
+description complète (2 676 signes, limite 4000), prêtes à coller, avec des
+variantes pour la courte. Ce sont des propositions : rien n'y est technique,
+tout est à ton goût.
+
+Restent les images : une icône 512×512, une bannière 1024×500, et au moins
+deux captures par format d'écran. Les captures se fabriquent avec les outils
+d'aperçu du dépôt : ce sont de vraies images de l'application, pas des
+maquettes.
 
 ### 4. Le questionnaire « Sécurité des données »
 

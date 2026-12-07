@@ -242,8 +242,24 @@ class OnlineGame {
     }
   }
 
+  /// Cette annonce parle-t-elle d'une AUTRE partie que celle que je joue ?
+  ///
+  /// Ce n'est pas de la précaution gratuite : le serveur garde désormais en
+  /// base le verdict d'une partie perdue pendant une déconnexion, et le
+  /// rejoue au retour. Si une nouvelle partie a commencé entre-temps, cette
+  /// fin-là ne la concerne pas — et la terminer, ou lui coller le mélo de la
+  /// précédente, serait pire que le bug qu'on répare.
+  ///
+  /// Une annonce sans identifiant passe : le serveur n'en met pas partout, et
+  /// refuser par défaut couperait des fins légitimes.
+  bool _pourUneAutrePartie(Map<String, dynamic> d) {
+    final annoncee = (d['game_id'] ?? '').toString();
+    return annoncee.isNotEmpty && annoncee != info.gameId;
+  }
+
   void _onRemoteEnd(Map<String, dynamic> d) {
     if (game.gameOver) return;
+    if (_pourUneAutrePartie(d)) return;
     final method = (d['methode'] ?? '').toString();
     final loserColor = d['loser_color'] as String?;
     _finish(
@@ -276,6 +292,7 @@ class OnlineGame {
   }
 
   void _onMelo(Map<String, dynamic> d) {
+    if (_pourUneAutrePartie(d)) return;
     newMelo = (d['mon_melo'] as num?)?.toInt();
     meloDelta = (d['delta'] as num?)?.toInt();
     newOpponentMelo = (d['son_melo'] as num?)?.toInt();
@@ -325,6 +342,7 @@ class OnlineGame {
   }
 
   void _onMatchOver(Map<String, dynamic> d) {
+    if (_pourUneAutrePartie(d)) return;
     _readScore(d);
     matchContinues = false;
     _notify(OnlineEvent.matchProgress);
