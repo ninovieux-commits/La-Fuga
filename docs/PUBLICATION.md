@@ -41,24 +41,34 @@ remplace, Google la réinitialise.
 
 ## Ce qui manque encore
 
-### 1. La suppression de compte — obligatoire
+### 1. La suppression de compte — ÉCRITE, reste à déployer
 
 Google l'exige dès qu'une application permet de créer un compte, et il en
 faut **deux** : un chemin dans l'application, et une page web accessible sans
-installer quoi que ce soit. La Fuga n'a ni l'un ni l'autre, et le serveur n'a
-aucune route pour cela. À faire :
+installer quoi que ce soit. Les trois morceaux existent :
 
-- une route serveur qui efface le compte et ce qui s'y rattache (parties,
-  messages, enveloppes, jetons, favoris, blocages) ;
-- une touche dans l'écran Compte, avec une confirmation qui ne se touche pas
-  par accident ;
-- une page web qui fait la même demande.
+- **l'application** : écran Compte › *Supprimer mon compte*, en rouge, avec
+  un avertissement puis le mot de passe. Livré ;
+- **la route** `/supprimer_compte` et la **page web**
+  `fuga-online.fr/suppression` : `serveur/patch_suppression_compte.py`, avec
+  `serveur/tests/test_suppression_compte.py` (34 vérifications, vertes).
+  **Pas encore déployé.**
 
-### 2. La politique de confidentialité — obligatoire
+Ce que la suppression fait, et que la page dit aussi : le compte, les jetons,
+les parties archivées, les messages des deux sens, les enveloppes (images du
+disque comprises), les favoris et les blocages partent. Les parties par
+correspondance, elles, **restent à l'adversaire** sous le nom « Joueur
+supprimé » — Nino : « anonymiser, la partie doit toujours exister » — et
+celles qui étaient en cours sont closes et perdues, pour ne pas laisser
+quelqu'un attendre un coup qui ne viendra jamais.
 
-Une page web publique, à déclarer dans la fiche. Elle doit dire ce qui est
-collecté — pseudo, mot de passe haché, parties, messages, photos envoyées en
-enveloppe, jeton de notification — et combien de temps c'est gardé.
+### 2. La politique de confidentialité — ÉCRITE, reste à déployer
+
+`fuga-online.fr/confidentialite`, servie par le même patch. Elle dit ce qui
+est collecté — pseudo, mot de passe haché, parties, messages, images
+d'enveloppe, jeton de notification —, combien de temps c'est gardé, que
+Firebase voit passer les notifications, et comment effacer son compte.
+L'adresse est à déclarer dans la fiche du Play Store.
 
 ### 3. La fiche
 
