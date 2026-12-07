@@ -32,6 +32,7 @@ import 'corr_game_screen.dart';
 import 'history_screen.dart';
 import 'photo_picker.dart';
 import '../widgets/texte.dart';
+import '../widgets/fuga_popup.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({
@@ -635,7 +636,124 @@ class _AccountScreenState extends State<AccountScreen> with SuitLesReglages {
     ),
     _checkbox('mail', T('Recevoir des notifications :'), sub: false),
     for (final (key, label) in _subNotifs) _checkbox(key, T(label)),
+    // LA SUPPRESSION DU COMPTE, dans l'application.
+    //
+    // Google l'exige de toute application qui permet de créer un compte, et
+    // par deux chemins : celui-ci, et une page web qui fait la même demande
+    // sans rien installer. C'est le dernier obstacle avant le test fermé.
+    _title(T('Supprimer mon compte')),
+    Texte(
+      T(
+        'Ton compte, tes parties, tes messages, tes enveloppes et tes '
+        'favoris seront effacés du serveur. C\'est définitif.',
+      ),
+      style: TextStyle(color: _encre, fontSize: SF(13)),
+    ),
+    _action(
+      T('Supprimer mon compte'),
+      _supprimerLeCompte,
+      couleur: kRougeBloquer,
+    ),
   ];
+
+  /// Efface le compte : on prévient, puis on redemande le mot de passe.
+  ///
+  /// DEUX PORTES, et la seconde n'est pas une touche : un téléphone laissé
+  /// déverrouillé ne doit pas suffire à effacer un compte, et « Supprimer »
+  /// ne doit pas se toucher par mégarde à côté d'autre chose.
+  Future<void> _supprimerLeCompte() async {
+    final palette = paletteOf(_axes.general);
+    final sur = await showFugaPopup<bool>(
+      context,
+      widthFactor: 0.86,
+      heightFactor: 0.6,
+      rows: [
+        (0.3, popupText(T('Supprimer mon compte'), size: 17, bold: true)),
+        (
+          0.4,
+          popupText(
+            T(
+              'Ton compte, tes parties, tes messages, tes enveloppes et tes '
+              'favoris seront effacés du serveur. C\'est définitif.',
+            ),
+            size: 13,
+          ),
+        ),
+        (
+          kTouchRow,
+          FugaButton(
+            text: T('Continuer'),
+            color: kRougeBloquer,
+            onPressed: () => Navigator.of(context).pop(true),
+          ),
+        ),
+        (
+          kTouchRow,
+          FugaButton(
+            text: T('Annuler'),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ),
+      ],
+    );
+    if (sur != true || !mounted) return;
+
+    final motDePasse = TextEditingController();
+    final confirme = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Texte(T('Supprimer mon compte')),
+        content: TextField(
+          controller: motDePasse,
+          autofocus: true,
+          obscureText: true,
+          decoration: InputDecoration(hintText: T('Mot de passe')),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Texte(T('Annuler')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Texte(T('Supprimer')),
+          ),
+        ],
+      ),
+    );
+    if (confirme != true || !mounted) return;
+
+    final r = await widget.online.client.supprimerCompte(motDePasse.text);
+    if (!mounted) return;
+    if (!r.isOk) {
+      _dis(r.error ?? T('Erreur'), palette);
+      return;
+    }
+    // Le compte n'existe plus : la session locale non plus.
+    await widget.online.logout();
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  /// Un mot dit en passant, dans un popup qui se referme.
+  void _dis(String texte, ThemePalette palette) => unawaited(
+    showFugaPopup<void>(
+      context,
+      widthFactor: 0.82,
+      heightFactor: 0.4,
+      dismissible: true,
+      rows: [
+        (0.3, popupText(texte, size: 15)),
+        (
+          kTouchRow,
+          FugaButton(
+            text: T('Fermer'),
+            color: palette.fonce,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ),
+      ],
+    ),
+  );
 
   /// Historique de qui : le mien sur mon profil, le sien sur celui d'un
   /// tiers — le `target_pseudo` d'`_open_history` chez Kivy.

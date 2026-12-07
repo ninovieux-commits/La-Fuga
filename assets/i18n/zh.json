@@ -609,5 +609,7 @@
   "Actions :": "操作：",
   "Défier %s": "挑战 %s",
   "%s : connexion perdue — abandon dans %d s": "%s：连接中断 — %d 秒后判负",
-  "%s : connexion perdue — abandon imminent": "%s：连接中断 — 即将判负"
+  "%s : connexion perdue — abandon imminent": "%s：连接中断 — 即将判负",
+  "Supprimer mon compte": "删除我的账号",
+  "Ton compte, tes parties, tes messages, tes enveloppes et tes favoris seront effacés du serveur. C'est définitif.": "你的账号、对局、消息、信封和收藏都将从服务器删除，且无法恢复。"
 }

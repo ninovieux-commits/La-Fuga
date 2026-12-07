@@ -609,5 +609,7 @@
   "Actions :": "작업:",
   "Défier %s": "%s에게 도전",
   "%s : connexion perdue — abandon dans %d s": "%s: 연결 끊김 — %d초 후 기권",
-  "%s : connexion perdue — abandon imminent": "%s: 연결 끊김 — 곧 기권"
+  "%s : connexion perdue — abandon imminent": "%s: 연결 끊김 — 곧 기권",
+  "Supprimer mon compte": "내 계정 삭제",
+  "Ton compte, tes parties, tes messages, tes enveloppes et tes favoris seront effacés du serveur. C'est définitif.": "계정, 대국, 메시지, 봉투, 즐겨찾기가 서버에서 삭제됩니다. 되돌릴 수 없습니다."
 }

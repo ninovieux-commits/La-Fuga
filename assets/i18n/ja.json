@@ -609,5 +609,7 @@
   "Actions :": "アクション：",
   "Défier %s": "%s に挑戦",
   "%s : connexion perdue — abandon dans %d s": "%s：接続が切れました — %d 秒後に投了",
-  "%s : connexion perdue — abandon imminent": "%s：接続が切れました — まもなく投了"
+  "%s : connexion perdue — abandon imminent": "%s：接続が切れました — まもなく投了",
+  "Supprimer mon compte": "アカウントを削除",
+  "Ton compte, tes parties, tes messages, tes enveloppes et tes favoris seront effacés du serveur. C'est définitif.": "アカウント、対局、メッセージ、封筒、お気に入りがサーバーから削除されます。元には戻せません。"
 }

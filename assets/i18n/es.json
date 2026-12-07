@@ -609,5 +609,7 @@
   "Actions :": "Acciones:",
   "Défier %s": "Desafiar a %s",
   "%s : connexion perdue — abandon dans %d s": "%s: conexión perdida — abandono en %d s",
-  "%s : connexion perdue — abandon imminent": "%s: conexión perdida — abandono inminente"
+  "%s : connexion perdue — abandon imminent": "%s: conexión perdida — abandono inminente",
+  "Supprimer mon compte": "Eliminar mi cuenta",
+  "Ton compte, tes parties, tes messages, tes enveloppes et tes favoris seront effacés du serveur. C'est définitif.": "Tu cuenta, tus partidas, tus mensajes, tus sobres y tus favoritos se borrarán del servidor. Es definitivo."
 }

@@ -152,6 +152,17 @@ class OnlineClient {
 
   Future<ApiResult> accountInfo() => _api.post('/account_info', _auth());
 
+  /// EFFACE LE COMPTE, pour de bon.
+  ///
+  /// Google l'exige de toute application qui permet d'en créer un, et par
+  /// deux chemins : celui-ci, dans l'application, et une page web qui fait
+  /// la même demande sans rien installer.
+  ///
+  /// Le mot de passe est redemandé : un téléphone laissé déverrouillé ne
+  /// doit pas suffire à effacer un compte.
+  Future<ApiResult> supprimerCompte(String password) =>
+      _api.post('/supprimer_compte', _auth({'password': password}));
+
   Future<ApiResult> setEmail(String email) =>
       _api.post('/set_email', _auth({'email': email}));
 
