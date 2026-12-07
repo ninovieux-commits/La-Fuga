@@ -17,6 +17,7 @@ import 'dart:ui';
 import '../../engine/board.dart';
 import '../../engine/piece.dart';
 import '../../theme/themes.dart';
+import '../metal.dart';
 import '../scale.dart';
 import 'picto_touche.dart';
 import 'theme_image_cache.dart';
@@ -200,9 +201,11 @@ void paintPiece(
     ..color = stroke
     ..style = PaintingStyle.stroke
     ..strokeWidth = outlineWidth;
-  final acc = Paint()
-    ..color = accent
-    ..strokeCap = StrokeCap.round;
+  // LE SIGNE DE LA PIÈCE PORTE LE MÉTAL, quand la couleur du camp en est un.
+  // Le dégradé court sur TOUTE la pièce et non sur chaque trait : les deux
+  // branches d'une croix doivent appartenir au même morceau de métal, l'une
+  // prise dans la lumière, l'autre dans l'ombre.
+  final acc = peintureDe(accent, box)..strokeCap = StrokeCap.round;
 
   // Le joueur Noir voit le plateau tourné à 180° : les deux axes s'inversent.
   final axis = flipped ? 1 : -1;
@@ -240,7 +243,7 @@ void paintPiece(
       canvas.drawCircle(centre, inner / 2, line);
       if (isDeepGrey) {
         // Nurse deepgrey : un point plein au centre, à la couleur du camp.
-        canvas.drawCircle(centre, inner * 0.24, Paint()..color = accent);
+        canvas.drawCircle(centre, inner * 0.24, peintureDe(accent, box));
       }
 
     case PieceType.heritier:
@@ -282,7 +285,7 @@ void paintPiece(
         canvas.drawPath(ringAround(inner / 2), fill);
         canvas.drawPath(
           ringAround((inner - 2 * d) / 2),
-          Paint()..color = accent,
+          peintureDe(accent, box),
         );
         canvas.drawCircle(centre, inner / 2, line);
       }
@@ -311,7 +314,7 @@ void paintPiece(
               : small.lineTo(scaled.dx, scaled.dy);
         }
         small.close();
-        canvas.drawPath(small, Paint()..color = accent);
+        canvas.drawPath(small, peintureDe(accent, box));
       }
   }
 }
@@ -359,7 +362,12 @@ void _paintDots(
       // l'écran : d'où le signe inversé sur dy.
       Offset(centre.dx + dc * off, centre.dy - dr * off),
       radius,
-      Paint()..color = isBig ? bigColor : accent,
+      isBig
+          ? (Paint()..color = bigColor)
+          : peintureDe(
+              accent,
+              Rect.fromCircle(center: centre, radius: inner / 2),
+            ),
     );
   }
 }

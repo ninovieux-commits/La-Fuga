@@ -14,6 +14,7 @@ import '../../engine/board.dart';
 import '../../engine/piece.dart';
 import '../../game/last_move.dart';
 import '../../theme/themes.dart';
+import '../metal.dart';
 import '../scale.dart';
 import 'board_geometry.dart';
 import 'fuga_button.dart' show kOpaciteEteinte;
@@ -88,7 +89,7 @@ final class BoardBackgroundPainter extends CustomPainter {
           bottomRight: isTop ? Radius.zero : radius,
         );
         final teinte = row == 8 ? palette.clair : palette.fonce;
-        canvas.drawRRect(rrect, Paint()..color = teinte);
+        canvas.drawRRect(rrect, peintureDe(teinte, rrect.outerRect));
         // Contour foncé : le débordement dans les cadres info doit paraître
         // net. BLANC sur une zone noire, sans quoi il n'y a plus de contour
         // du tout — voir [contourDe].

@@ -34,6 +34,7 @@ import 'package:flutter/material.dart';
 import '../../engine/piece.dart';
 import '../../i18n/translations.dart';
 import '../../theme/themes.dart';
+import '../metal.dart';
 import '../scale.dart';
 import 'fuga_button.dart';
 import 'player_panel.dart';
@@ -88,7 +89,7 @@ class BandeauPrises extends StatelessWidget {
 
   Widget _ligne(List<Piece> pieces, {required bool blanc}) => Container(
     height: S(kLignePrises),
-    color: blanc ? palette.clairDim : palette.fonceDim,
+    decoration: fondDe(blanc ? palette.clairDim : palette.fonceDim),
     padding: EdgeInsets.symmetric(horizontal: S(8), vertical: S(3)),
     child: CapturesStrip(pieces: pieces, palette: palette, theme: theme),
   );

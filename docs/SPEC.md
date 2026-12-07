@@ -381,6 +381,24 @@ Un thème courant est un texte composite `general|pieces|logo|menu|board` :
 
 Rétro-compatible : un nom seul sans `|` ⇒ les 5 axes identiques.
 
+### L'or et l'argent — un écart assumé par rapport à Kivy
+
+Impérial et Royal portent les deux mêmes couleurs : `217,178,76` et
+`191,191,204`. Nino : « dans l'idée c'était censé être or et argent », et
+posées à plat elles donnaient un jaune moutarde et un gris bleuté.
+
+**Un aplat ne peut pas faire un métal** : ce qui fait l'or, c'est le reflet.
+`lib/ui/metal.dart` pose donc un dégradé vertical — reflet haut, ton juste
+sous le milieu, ombre basse, remontée au ras du bord — partout où ces
+couleurs sont peintes : touches, pictogrammes, mots de touche, rosace,
+signes des pièces, zones de ralliement, bandeaux et aperçus du composeur.
+
+**Le métal suit la COULEUR, pas le thème.** Ces quatre valeurs n'existent
+nulle part ailleurs dans `kThemes` — un test le vérifie —, si bien qu'un
+thème composé à la main qui pioche la couleur 1 de Royal a de l'or sans que
+personne ait eu à le prévoir. Les seize autres thèmes ne changent pas d'un
+pixel.
+
 > **Piège serveur :** le serveur **tronque** le thème stocké (historiquement à 40
 > caractères), ce qui casse les composites longs. `_reconcile_theme` compare le thème
 > local complet à sa version tronquée : si elles correspondent, on **garde le local**.

@@ -14,6 +14,7 @@ import 'package:flutter/rendering.dart';
 
 import '../../i18n/translations.dart';
 import '../../theme/themes.dart';
+import '../metal.dart';
 import '../scale.dart';
 import 'fuga_button.dart';
 import 'game_top_bar.dart';
@@ -173,7 +174,7 @@ class _MoveStripState extends State<MoveStrip> {
 
     return Container(
       // La hauteur vient de la pile (7 % de l'écran), comme chez Kivy.
-      color: widget.color,
+      decoration: fondDe(widget.color),
       // Comme le bandeau du haut : moins de marge, des flèches plus grosses.
       padding: EdgeInsets.symmetric(horizontal: S(12), vertical: S(2)),
       child: Row(
