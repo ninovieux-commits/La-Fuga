@@ -93,17 +93,31 @@ veux ajouter quelque chose.)*
 
 ---
 
-## Ce qu'il reste à fabriquer
+## Les images — FAITES
 
-| | Format | Où |
+Toutes dans `docs/play/`.
+
+| | Format | Fichier |
 |---|---|---|
-| Icône | 512 × 512 PNG | la tienne, agrandie proprement depuis la source |
-| Bannière | 1024 × 500 PNG | à composer : plateau + titre |
-| Captures téléphone | 2 au minimum, 16:9 ou 9:16 | `tool/apercu_*.dart` |
-| Captures tablette 7" et 10" | 2 au minimum chacune | `tool/apercu_tablette.dart` |
+| Icône | 512 × 512 | `icone-512.png` — la tienne, telle quelle |
+| Bannière | 1024 × 500 | `banniere-1024x500.png` |
+| Captures téléphone | 1080 × 1920 | `captures/telephone_{1,2,3}_*.png` |
+| Captures tablette 7" | 1200 × 1920 | `captures/tablette7_{1,2,3}_*.png` |
+| Captures tablette 10" | 1600 × 2560 | `captures/tablette10_{1,2,3}_*.png` |
 
-Les captures ne sont pas des maquettes : les outils d'aperçu du dépôt lancent
-la vraie application et photographient l'écran.
+Trois captures par format : le menu, le plateau en lecture avec ses pièces
+mangées, et le plateau en grand. Google en demande deux au minimum ; la
+troisième ne coûte rien et montre ce que le pincement fait.
+
+Ce ne sont **pas des maquettes**. `flutter test tool/captures_play.dart`
+dessine la vraie application, aux vraies dimensions, avec ses vraies polices
+et ses vraies images, et réécrit les neuf fichiers. Si tu changes quelque
+chose à l'écran, relance-le et les captures suivent.
+
+La bannière est composée des images du jeu : le fond exact de l'icône
+(240, 240, 240) pour que la fiche soit d'un seul tenant, la roue, et la
+calligraphie d'origine rognée sur son encre. Le script est
+`tool/banniere_play.py`.
 
 ## Le champ qui bloque tout le reste
 

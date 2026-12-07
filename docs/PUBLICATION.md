@@ -78,10 +78,10 @@ description complète (2 676 signes, limite 4000), prêtes à coller, avec des
 variantes pour la courte. Ce sont des propositions : rien n'y est technique,
 tout est à ton goût.
 
-Restent les images : une icône 512×512, une bannière 1024×500, et au moins
-deux captures par format d'écran. Les captures se fabriquent avec les outils
-d'aperçu du dépôt : ce sont de vraies images de l'application, pas des
-maquettes.
+Les images aussi sont faites, dans `docs/play/` : l'icône 512×512, la
+bannière 1024×500, et neuf captures — trois par format d'écran, là où Google
+en demande deux. `flutter test tool/captures_play.dart` les réécrit toutes :
+ce sont de vraies images de l'application, pas des maquettes.
 
 ### 4. Le questionnaire « Sécurité des données »
 
