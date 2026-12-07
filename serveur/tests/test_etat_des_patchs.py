@@ -82,6 +82,48 @@ c2 = corrections(ancien)
 verifie("et classee : avant", etat(c2[0][1], ancien), E.A_FAIRE)
 verifie("et classee : apres", etat(c2[0][2], ancien), E.APPLIQUE)
 
+# ---- 5bis. le piege qui m'avait eu : un patch qui INSERE ---------------
+#
+# Le texte d'avant survit a l'interieur du texte d'apres. Chercher le texte
+# d'avant disait donc « a appliquer » sur une correction en place depuis un
+# an. Et un patch passe APRES retouche la zone : le texte d'apres ne se
+# retrouve plus mot pour mot, alors que la correction y est.
+AVANT = """    DEFIS[defi_id] = {
+        "defieur_pseudo": info["pseudo"],
+        "cible_pseudo": cible_info["pseudo"],
+    }"""
+APRES = """    _dm = info.get("melo_random", 1500) if rnd else info["melo"]
+    DEFIS[defi_id] = {
+        "defieur_pseudo": info["pseudo"],
+        "defieur_melo_du_mode": _dm,
+        "cible_pseudo": cible_info["pseudo"],
+    }"""
+
+verifie("une insertion en place n'est pas « a appliquer »",
+        E.etat_dune_correction(APRES, AVANT, APRES), E.APPLIQUE)
+verifie("le texte d'avant seul : a appliquer",
+        E.etat_dune_correction(AVANT, AVANT, APRES), E.A_FAIRE)
+
+# Un patch ulterieur ALLONGE une des lignes ajoutees — exactement ce que
+# `patch_ralliement` a fait au bloc du defi en y glissant `cible_sids`. La
+# ligne d'origine est encore la, dans une plus longue : c'est en place.
+ALLONGEE = APRES.replace(
+    '        "defieur_melo_du_mode": _dm,',
+    '        "defieur_melo_du_mode": _dm, "cible_sids": list(cibles),')
+verifie("une ligne ajoutee puis allongee : en place",
+        E.etat_dune_correction(ALLONGEE, AVANT, APRES), E.APPLIQUE)
+
+# Une des lignes ajoutees a disparu, l'autre tient : en place, mais retouchee.
+# On ne dit surtout pas « a appliquer » : reappliquer reecrirait le reste.
+AMPUTEE = "\n".join(
+    l for l in APRES.splitlines() if "melo_random" not in l)
+verifie("une ligne ajoutee disparue : retouchee, pas a faire",
+        E.etat_dune_correction(AMPUTEE, AVANT, APRES), E.RETOUCHE)
+
+# Une ligne trop courte ne prouve rien : « try: » est partout.
+verifie("les lignes trop courtes sont ignorees",
+        E.lignes_ajoutees("a = 1", "a = 1\ntry:\n    pass"), [])
+
 # ---- 6. il ne modifie rien ----------------------------------------------
 chemin = fichier(avant)
 avant_octets = io.open(chemin, "rb").read()

@@ -991,12 +991,21 @@ semaines — il a fallu, chaque fois, le refus du patch lui-même pour trancher.
 
     python3 etat_des_patchs.py /home/ubuntu/lafuga/server.py
 
-Le relevé lit chaque patch du dossier, cherche dans le serveur le texte
-d'avant et celui d'après, et classe : à appliquer, déjà en place,
-indécidable, ou **partiel**. Ce dernier est le seul qu'on ne verrait nulle
-part ailleurs : la moitié des corrections d'un patch est passée, et plus aucun
-patch n'acceptera de finir le travail — les leurs refusent dès qu'une ancre
-manque, ce qui est exactement ce qu'on leur demande.
+Il cherche, pour chaque correction, les **lignes qu'elle ajoute**, une par
+une. Chercher le bloc entier ne marche pas, et c'est un piège dans lequel la
+première version est tombée deux fois : un patch qui *insère* du code garde le
+texte d'avant à l'intérieur du texte d'après — le relevé annonçait alors « à
+appliquer » sur une correction en service depuis un an. Et un patch passé
+*après* retouche la même zone : le bloc d'après ne se retrouve plus mot pour
+mot, alors que la correction y est. Les lignes ajoutées, elles, survivent une
+par une.
+
+D'où quatre verdicts : **à appliquer** (le texte d'avant est là, intact, et
+rien d'ajouté), **déjà en place**, **retouchée depuis** (en place, mais une
+ligne a bougé — on ne réapplique pas, ça écraserait le reste), et **partiel**,
+le seul qu'on ne verrait nulle part ailleurs : une partie des corrections est
+passée et l'autre non, et plus aucun patch n'acceptera de finir le travail,
+puisqu'ils refusent tous dès qu'une ancre manque.
 
 Il ne modifie rien, il lit. `tests/test_etat_des_patchs.py` le vérifie sur des
 fichiers fabriqués dont on connaît l'état d'avance, la non-écriture comprise.

@@ -24,8 +24,14 @@ DOSSIER = os.path.dirname(os.path.abspath(__file__))
 
 A_FAIRE = "a appliquer"
 APPLIQUE = "applique"
+RETOUCHE = "applique+"
 PARTIEL = "PARTIEL"
 INCONNU = "indecidable"
+
+# Une ligne trop courte — une accolade, un `try:`, un `else:` — se retrouve
+# partout : la voir ne prouve rien. On ne compte que les lignes qui portent
+# assez de texte pour n'appartenir qu'a cette correction.
+ASSEZ_LONGUE = 16
 
 
 def corrections_du_module(module):
@@ -56,19 +62,48 @@ def corrections_du_module(module):
     return []
 
 
+def lignes_ajoutees(motif, remplacement):
+    """Ce que la correction AJOUTE, ligne a ligne.
+
+    Chercher le bloc d'apres mot pour mot ne marche pas : un patch passe
+    apres celui-la retouche la meme zone, et le bloc ne se retrouve plus,
+    alors que la correction est bien en place. Les lignes ajoutees, elles,
+    survivent une par une.
+    """
+    deja = set(l.strip() for l in motif.splitlines())
+    vues = set()
+    ajoutees = []
+    for ligne in remplacement.splitlines():
+        texte = ligne.strip()
+        if (len(texte) >= ASSEZ_LONGUE and texte not in deja
+                and texte not in vues):
+            vues.add(texte)
+            ajoutees.append(texte)
+    return ajoutees
+
+
 def etat_dune_correction(source, motif, remplacement):
     """Vu du fichier : cette correction est-elle passee ?
 
-    Le remplacement contient souvent le motif (on ajoute une ligne au milieu
-    d'un bloc qu'on garde) : compter le motif seul dirait alors « pas
-    applique » sur un fichier deja corrige. On regarde donc le remplacement
-    d'abord, et le motif ne tranche qu'a defaut.
+    On compte les lignes ajoutees presentes dans le serveur. Toutes : c'est
+    passe. Aucune, et le texte d'avant est encore la : c'est a faire. Entre
+    les deux : c'est passe, puis quelqu'un y a retouche — ce qui est l'etat
+    normal d'un serveur ou quinze patchs se sont succede.
     """
-    if remplacement and remplacement in source:
+    ajoutees = lignes_ajoutees(motif, remplacement)
+    if not ajoutees:
+        # Une correction qui n'ajoute rien ne RETIRE que du texte : le bloc
+        # d'avant encore present est alors la preuve qu'elle n'est pas passee.
+        if motif and motif in source:
+            return A_FAIRE
+        return APPLIQUE if remplacement in source else INCONNU
+
+    presentes = sum(1 for l in ajoutees if l in source)
+    if presentes == len(ajoutees):
         return APPLIQUE
-    if motif and motif in source:
-        return A_FAIRE
-    return INCONNU
+    if presentes == 0:
+        return A_FAIRE if (motif and motif in source) else INCONNU
+    return RETOUCHE
 
 
 def etat_dun_patch(source, module):
@@ -78,12 +113,14 @@ def etat_dun_patch(source, module):
     etats = [(nom, etat_dune_correction(source, m, r))
              for nom, m, r in corrections]
     valeurs = set(e for _, e in etats)
-    if valeurs == {APPLIQUE}:
+    # Une correction retouchee est une correction en place : ce qui distingue
+    # un patch partiel, c'est qu'il reste du texte d'AVANT, intact.
+    if A_FAIRE not in valeurs:
+        if valeurs == {INCONNU}:
+            return INCONNU, etats
         return APPLIQUE, etats
-    if valeurs == {A_FAIRE}:
+    if valeurs <= {A_FAIRE, INCONNU}:
         return A_FAIRE, etats
-    if valeurs == {INCONNU}:
-        return INCONNU, etats
     return PARTIEL, etats
 
 
@@ -144,10 +181,18 @@ def main():
             continue
         print("%s (%d)" % (titre, len(noms)))
         for nom in noms:
+            sous = details[nom]
+            if etat == APPLIQUE:
+                # Deja en place : on ne deroule rien, on signale seulement les
+                # corrections qu'un patch ulterieur a retouchees.
+                bouge = [n for n, e in sous if e != APPLIQUE]
+                suffixe = ("  (%d correction(s) retouchee(s) depuis)"
+                           % len(bouge)) if bouge else ""
+                print("  %s%s" % (nom, suffixe))
+                continue
             print("  %s" % nom)
-            if etat in (PARTIEL, INCONNU):
-                for sous_nom, sous_etat in details[nom]:
-                    print("      %-12s %s" % (sous_etat, sous_nom))
+            for sous_nom, sous_etat in sous:
+                print("      %-12s %s" % (sous_etat, sous_nom))
         print("")
     if par_etat[PARTIEL]:
         print("Un patch PARTIEL est le cas a regarder : une partie de ses")
