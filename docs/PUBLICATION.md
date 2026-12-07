@@ -41,7 +41,7 @@ remplace, Google la réinitialise.
 
 ## Ce qui manque encore
 
-### 1. La suppression de compte — ÉCRITE, reste à déployer
+### 1. La suppression de compte — FAITE
 
 Google l'exige dès qu'une application permet de créer un compte, et il en
 faut **deux** : un chemin dans l'application, et une page web accessible sans
@@ -52,7 +52,7 @@ installer quoi que ce soit. Les trois morceaux existent :
 - **la route** `/supprimer_compte` et la **page web**
   `fuga-online.fr/suppression` : `serveur/patch_suppression_compte.py`, avec
   `serveur/tests/test_suppression_compte.py` (34 vérifications, vertes).
-  **Pas encore déployé.**
+  **Déployé le 7 décembre 2026** : les deux pages répondent.
 
 Ce que la suppression fait, et que la page dit aussi : le compte, les jetons,
 les parties archivées, les messages des deux sens, les enveloppes (images du
@@ -62,13 +62,14 @@ supprimé » — Nino : « anonymiser, la partie doit toujours exister » — et
 celles qui étaient en cours sont closes et perdues, pour ne pas laisser
 quelqu'un attendre un coup qui ne viendra jamais.
 
-### 2. La politique de confidentialité — ÉCRITE, reste à déployer
+### 2. La politique de confidentialité — EN LIGNE
 
 `fuga-online.fr/confidentialite`, servie par le même patch. Elle dit ce qui
 est collecté — pseudo, mot de passe haché, parties, messages, images
 d'enveloppe, jeton de notification —, combien de temps c'est gardé, que
 Firebase voit passer les notifications, et comment effacer son compte.
-L'adresse est à déclarer dans la fiche du Play Store.
+En ligne depuis le 7 décembre 2026. **L'adresse reste à déclarer dans la
+fiche du Play Store** : c'est un champ du formulaire, pas du code.
 
 ### 3. La fiche
 
