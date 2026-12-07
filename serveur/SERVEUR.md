@@ -998,7 +998,9 @@ texte d'avant à l'intérieur du texte d'après — le relevé annonçait alors 
 appliquer » sur une correction en service depuis un an. Et un patch passé
 *après* retouche la même zone : le bloc d'après ne se retrouve plus mot pour
 mot, alors que la correction y est. Les lignes ajoutées, elles, survivent une
-par une.
+par une — les longues n'importe où dans le fichier, les courtes en ligne
+entière, parce qu'un `import json` en fragment se retrouverait jusque dans un
+commentaire.
 
 D'où quatre verdicts : **à appliquer** (le texte d'avant est là, intact, et
 rien d'ajouté), **déjà en place**, **retouchée depuis** (en place, mais une

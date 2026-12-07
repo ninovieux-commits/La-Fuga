@@ -28,9 +28,13 @@ RETOUCHE = "applique+"
 PARTIEL = "PARTIEL"
 INCONNU = "indecidable"
 
-# Une ligne trop courte — une accolade, un `try:`, un `else:` — se retrouve
-# partout : la voir ne prouve rien. On ne compte que les lignes qui portent
-# assez de texte pour n'appartenir qu'a cette correction.
+# Deux seuils, parce que deux facons de chercher. Une ligne longue, on la
+# cherche n'importe ou dans le fichier : un patch ulterieur a pu l'allonger,
+# elle survit dans la plus longue. Une ligne courte — `import json` — ne se
+# cherche qu'en LIGNE ENTIERE : en fragment elle se retrouverait partout.
+# Et en dessous de huit caracteres, une accolade ou un `try:`, on renonce :
+# la voir ne prouverait rien.
+MINIMUM = 8
 ASSEZ_LONGUE = 16
 
 
@@ -75,14 +79,25 @@ def lignes_ajoutees(motif, remplacement):
     ajoutees = []
     for ligne in remplacement.splitlines():
         texte = ligne.strip()
-        if (len(texte) >= ASSEZ_LONGUE and texte not in deja
+        if (len(texte) >= MINIMUM and texte not in deja
                 and texte not in vues):
             vues.add(texte)
             ajoutees.append(texte)
     return ajoutees
 
 
-def etat_dune_correction(source, motif, remplacement):
+def index_des_lignes(source):
+    """Les lignes du serveur, nues, pour y chercher une ligne courte."""
+    return frozenset(l.strip() for l in source.splitlines())
+
+
+def ligne_presente(ligne, source, lignes):
+    if len(ligne) >= ASSEZ_LONGUE:
+        return ligne in source
+    return ligne in lignes
+
+
+def etat_dune_correction(source, motif, remplacement, lignes=None):
     """Vu du fichier : cette correction est-elle passee ?
 
     On compte les lignes ajoutees presentes dans le serveur. Toutes : c'est
@@ -98,7 +113,10 @@ def etat_dune_correction(source, motif, remplacement):
             return A_FAIRE
         return APPLIQUE if remplacement in source else INCONNU
 
-    presentes = sum(1 for l in ajoutees if l in source)
+    if lignes is None:
+        lignes = index_des_lignes(source)
+    presentes = sum(1 for l in ajoutees
+                    if ligne_presente(l, source, lignes))
     if presentes == len(ajoutees):
         return APPLIQUE
     if presentes == 0:
@@ -110,7 +128,8 @@ def etat_dun_patch(source, module):
     corrections = corrections_du_module(module)
     if not corrections:
         return INCONNU, []
-    etats = [(nom, etat_dune_correction(source, m, r))
+    lignes = index_des_lignes(source)
+    etats = [(nom, etat_dune_correction(source, m, r, lignes))
              for nom, m, r in corrections]
     valeurs = set(e for _, e in etats)
     # Une correction retouchee est une correction en place : ce qui distingue

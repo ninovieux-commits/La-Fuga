@@ -120,9 +120,29 @@ AMPUTEE = "\n".join(
 verifie("une ligne ajoutee disparue : retouchee, pas a faire",
         E.etat_dune_correction(AMPUTEE, AVANT, APRES), E.RETOUCHE)
 
-# Une ligne trop courte ne prouve rien : « try: » est partout.
+# Une ligne vraiment trop courte ne prouve rien : « try: » est partout.
 verifie("les lignes trop courtes sont ignorees",
         E.lignes_ajoutees("a = 1", "a = 1\ntry:\n    pass"), [])
+
+# Mais `import json` — onze caracteres — prouve tres bien son affaire, a
+# condition de l'exiger en LIGNE ENTIERE. C'est le cas qui faisait passer
+# patch_premove pour partiel.
+IMPORTS_AVANT = "import os\nimport re\nimport sqlite3"
+IMPORTS_APRES = "import json\nimport os\nimport re\nimport sqlite3"
+verifie("une courte ligne ajoutee, presente : en place",
+        E.etat_dune_correction(IMPORTS_APRES + "\n\ndef f():\n    pass",
+                               IMPORTS_AVANT, IMPORTS_APRES), E.APPLIQUE)
+verifie("la meme, absente : a appliquer",
+        E.etat_dune_correction(IMPORTS_AVANT + "\n\ndef f():\n    pass",
+                               IMPORTS_AVANT, IMPORTS_APRES), E.A_FAIRE)
+verifie("et ailleurs dans le fichier, elle compte aussi",
+        E.etat_dune_correction("import sys\nimport json\n" + IMPORTS_AVANT,
+                               IMPORTS_AVANT, IMPORTS_APRES), E.APPLIQUE)
+# En fragment, elle ne doit PAS compter : sinon un commentaire suffirait.
+verifie("en fragment, elle ne compte pas",
+        E.etat_dune_correction(
+            "# on pourrait import json ici un jour\n" + IMPORTS_AVANT,
+            IMPORTS_AVANT, IMPORTS_APRES), E.A_FAIRE)
 
 # ---- 6. il ne modifie rien ----------------------------------------------
 chemin = fichier(avant)
