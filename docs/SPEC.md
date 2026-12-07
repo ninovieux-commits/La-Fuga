@@ -399,10 +399,14 @@ chacune) et y **découpe** les formes, partout où ces couleurs sont peintes :
 touches, pictogrammes, mots de touche, signes des pièces, zones de
 ralliement, bandeaux, bandes de prises et aperçus du composeur.
 
-Le motif est **ancré sur le repère du dessin** et non recalé sur chaque
-forme : deux pièces voisines montrent deux morceaux voisins de la même
-feuille, et le reflet se poursuit de l'une à l'autre. Quarante pièces
-portant chacune le même petit carré d'or, l'œil le voit tout de suite.
+**Chaque forme reçoit une feuille entière, mise à sa taille.** L'autre façon
+a été essayée — une seule feuille tendue derrière l'écran, les formes
+découpées dedans — et les reflets s'y poursuivaient d'une pièce à l'autre,
+ce qui faisait une belle matière. Mais le hasard décidait qu'une pièce tombe
+dans une zone sombre, et elle restait terne toute la partie. Nino : « c'est
+plus joli et y a pas des pièces entièrement trop dans l'ombre ». Le grain
+reste en outre le même quelle que soit la taille de l'écran, ce que la
+découpe ne savait pas faire.
 
 **Provenance des deux feuilles** : images produites par Gemini à la demande
 de Nino, décembre 2026. Google ne revendique pas la propriété de ce que son

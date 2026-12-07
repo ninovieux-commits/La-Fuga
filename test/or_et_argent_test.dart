@@ -122,11 +122,18 @@ void main() {
       // LA FLUIDITÉ PASSE AVANT LE DÉCOR : quarante pièces à soixante images
       // par seconde, ce seraient des milliers de motifs fabriqués par seconde
       // pour peindre exactement la même chose.
-      expect(identical(motifDe(kOr), motifDe(kOr)), isTrue);
-      expect(identical(motifDe(kOr), motifDe(kArgent)), isFalse);
-      // L'or vif et l'or éteint partagent la feuille, pas le motif : c'est le
-      // filtre qui les sépare, et il se pose sur la peinture.
-      expect(motifDe(kOrEteint), isNotNull);
+      const zone = Rect.fromLTWH(0, 0, 60, 60);
+      expect(identical(motifDe(kOr, zone), motifDe(kOr, zone)), isTrue);
+      expect(identical(motifDe(kOr, zone), motifDe(kArgent, zone)), isFalse);
+      // Une autre taille, un autre motif : la feuille est mise à la forme.
+      expect(
+        identical(
+          motifDe(kOr, zone),
+          motifDe(kOr, const Rect.fromLTWH(0, 0, 61, 60)),
+        ),
+        isFalse,
+      );
+      expect(motifDe(kOrEteint, zone), isNotNull);
     });
 
     test('une zone vide ne peint rien de spécial', () {

@@ -7,15 +7,20 @@
 ///
 /// Ce qui fait l'or, c'est le GRAIN : des milliers de micro-reflets qui ne
 /// suivent aucune règle. Aucun dégradé ne l'invente. On part donc de deux
-/// photographies de feuille, et les formes y sont découpées.
+/// photographies de feuille, et les formes s'y habillent.
 ///
-/// ## Une seule feuille, tendue derrière l'écran
+/// ## Chaque forme reçoit une feuille ENTIÈRE, mise à sa taille
 ///
-/// Le motif n'est pas recalé sur chaque forme : il est ancré sur le repère
-/// du dessin. Deux pièces voisines montrent donc deux morceaux VOISINS de la
-/// même feuille, et le reflet se poursuit de l'une à l'autre. C'est ce qui
-/// distingue une matière d'une texture collée : quarante pièces portant
-/// chacune le même petit carré d'or, l'œil le voit tout de suite.
+/// L'autre façon a été essayée : une seule feuille tendue derrière l'écran,
+/// et les formes découpées dedans. Les reflets s'y poursuivaient d'une pièce
+/// à l'autre, ce qui faisait une belle matière — mais le hasard décidait
+/// qu'une pièce tombe dans une zone sombre, et elle restait terne toute la
+/// partie. Nino : « c'est plus joli et y a pas des pièces entièrement trop
+/// dans l'ombre ».
+///
+/// Une feuille par forme, donc : chacune porte son reflet et son ombre, et
+/// aucune n'est désavantagée. Le grain reste le même quelle que soit la
+/// taille de l'écran, ce que la découpe ne savait pas faire non plus.
 ///
 /// ## Le métal suit la COULEUR, et non le thème
 ///
@@ -31,6 +36,7 @@
 /// rien à attendre et rien qui clignote.
 library;
 
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -45,14 +51,6 @@ const Color kArgent = Color.fromRGBO(191, 191, 204, 1);
 /// Leurs versions atténuées — un métal éteint reste un métal.
 const Color kOrEteint = Color.fromRGBO(107, 89, 38, 1);
 const Color kArgentEteint = Color.fromRGBO(94, 94, 102, 1);
-
-/// Ce que la feuille couvre, en pixels logiques.
-///
-/// Les photographies font 640 px de côté. Les étaler sur 420 donne un grain
-/// serré : une pièce de 60 px y prend un septième de feuille, assez pour
-/// porter plusieurs reflets, pas assez pour qu'on reconnaisse le motif d'une
-/// pièce à l'autre.
-const double kEtendueDeLaFeuille = 420;
 
 /// Ce qui reste d'un métal ÉTEINT : la même feuille, dans l'ombre.
 ///
@@ -128,19 +126,34 @@ void oublieLesFeuilles() {
 /// Gardé d'une image à l'autre : fabriquer un `ImageShader` par pièce et par
 /// image, ce seraient des milliers par seconde pour peindre exactement la
 /// même chose, et la fluidité passe avant le décor.
-final Map<Color, ui.ImageShader> _motifs = {};
+final Map<(Color, Rect), ui.ImageShader> _motifs = {};
 
-ui.ImageShader? motifDe(Color couleur) {
+/// Au-delà, on vide : une poignée de formes suffit, et il ne faut pas garder
+/// la mémoire d'un écran qu'on a quitté.
+const int _motifsMax = 192;
+
+/// Le motif de [couleur] mis à la taille de [zone], ou `null` si ce n'est
+/// pas un métal — ou si la feuille n'est pas encore décodée.
+ui.ImageShader? motifDe(Color couleur, Rect zone) {
   final image = _imageDe(couleur);
-  if (image == null) return null;
-  final deja = _motifs[couleur];
+  if (image == null || zone.isEmpty) return null;
+
+  final cle = (couleur, zone);
+  final deja = _motifs[cle];
   if (deja != null) return deja;
-  final k = kEtendueDeLaFeuille / image.width;
-  return _motifs[couleur] = ui.ImageShader(
+  if (_motifs.length >= _motifsMax) _motifs.clear();
+
+  // La feuille COUVRE la forme : on prend le plus grand des deux rapports,
+  // sinon un bandeau très large montrerait du vide sur les côtés.
+  final k = math.max(zone.width / image.width, zone.height / image.height);
+  return _motifs[cle] = ui.ImageShader(
     image,
-    TileMode.mirror, // En miroir : une photo n'est pas raccordable, et une
-    TileMode.mirror, // reprise en miroir ne laisse aucune couture visible.
-    (Matrix4.identity()..scaleByDouble(k, k, 1, 1)).storage,
+    TileMode.clamp,
+    TileMode.clamp,
+    (Matrix4.identity()
+          ..translateByDouble(zone.left, zone.top, 0, 1)
+          ..scaleByDouble(k, k, 1, 1))
+        .storage,
   );
 }
 
@@ -157,7 +170,7 @@ void oublieLesMotifs() => _motifs.clear();
 /// les appelants ont déjà, et pour ne rien peindre sur une zone vide.
 Paint peintureDe(Color couleur, Rect zone) {
   final p = Paint();
-  final motif = zone.isEmpty ? null : motifDe(couleur);
+  final motif = zone.isEmpty ? null : motifDe(couleur, zone);
   if (motif == null) {
     p.color = couleur;
     return p;
@@ -172,28 +185,28 @@ Paint peintureDe(Color couleur, Rect zone) {
   return p;
 }
 
-/// Le fond d'un bandeau ou d'une bande : un aplat, ou la feuille.
+/// Le fond d'un bandeau, d'une bande ou d'une touche.
 ///
 /// Rendu en décoration plutôt qu'en couleur parce qu'un `Container`
 /// n'accepte pas les deux à la fois.
 BoxDecoration fondDe(Color couleur, {BorderRadius? rayon}) {
   final asset = estMetal(couleur) && feuillesPretes ? feuilleDe(couleur) : null;
+  if (asset == null) {
+    return BoxDecoration(color: couleur, borderRadius: rayon);
+  }
   return BoxDecoration(
-    color: asset == null ? couleur : null,
     borderRadius: rayon,
-    image: asset == null
-        ? null
-        : DecorationImage(
-            image: AssetImage(asset),
-            fit: BoxFit.cover,
-            colorFilter: _estEteint(couleur)
-                ? const ColorFilter.mode(_ombreDesEteints, BlendMode.modulate)
-                : null,
-          ),
+    image: DecorationImage(
+      image: AssetImage(asset),
+      fit: BoxFit.cover,
+      colorFilter: _estEteint(couleur)
+          ? const ColorFilter.mode(_ombreDesEteints, BlendMode.modulate)
+          : null,
+    ),
   );
 }
 
-/// Découpe [child] dans la feuille de [couleur], ou le laisse tel quel.
+/// Habille [child] de la feuille de [couleur], ou le laisse tel quel.
 ///
 /// Le dessin est déjà peint de la couleur pleine : le masque remplace ce qui
 /// est opaque par la matière, ce qui épargne de redessiner quoi que ce soit
@@ -206,11 +219,10 @@ class EnMetal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final motif = motifDe(couleur);
-    if (motif == null) return child;
+    if (_imageDe(couleur) == null) return child;
     return ShaderMask(
       blendMode: BlendMode.srcIn,
-      shaderCallback: (_) => motif,
+      shaderCallback: (zone) => motifDe(couleur, zone)!,
       child: child,
     );
   }
