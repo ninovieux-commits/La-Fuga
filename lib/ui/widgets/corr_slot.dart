@@ -15,6 +15,7 @@ import '../../game/correspondence.dart';
 import '../../i18n/translations.dart';
 import '../../theme/theme_assets.dart';
 import '../../theme/themes.dart';
+import '../metal.dart';
 import '../scale.dart';
 import 'fuga_button.dart';
 import 'piece_painter.dart';
@@ -98,10 +99,7 @@ class CorrSlot extends StatelessWidget {
         // La case a la forme du plateau : 7 colonnes sur 8 rangées.
         aspectRatio: 7 / 8,
         child: Container(
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(S(10)),
-          ),
+          decoration: fondDe(background, rayon: BorderRadius.circular(S(10))),
           // En premier plan : une bordure de fond repousserait le mini
           // plateau de son épaisseur.
           foregroundDecoration: BoxDecoration(

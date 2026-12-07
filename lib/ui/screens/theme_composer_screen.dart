@@ -194,11 +194,11 @@ class _ThemeComposerScreenState extends State<ThemeComposerScreen>
         width: S(78),
         margin: EdgeInsets.symmetric(horizontal: S(4), vertical: S(6)),
         padding: EdgeInsets.all(S(4)),
-        decoration: BoxDecoration(
-          color: chosen
+        decoration: fondDe(
+          chosen
               ? paletteOf(_axes.general).clair
               : Colors.white.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(S(10)),
+          rayon: BorderRadius.circular(S(10)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

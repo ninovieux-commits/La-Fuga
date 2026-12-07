@@ -11,6 +11,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../metal.dart';
 import '../scale.dart';
 import 'bulle_cri.dart';
 import 'picto_touche.dart';
@@ -153,7 +154,7 @@ class _BullePointue extends CustomPainter {
       ..strokeWidth = kTraitPicto * 2
       ..strokeJoin = StrokeJoin.round;
     canvas
-      ..drawPath(chemin, Paint()..color = couleur)
+      ..drawPath(chemin, peintureDe(couleur, chemin.getBounds()))
       ..save()
       ..clipPath(chemin)
       ..drawPath(chemin, trait)

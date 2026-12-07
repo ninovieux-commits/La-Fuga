@@ -60,23 +60,34 @@ const Color _ombreDesEteints = Color.fromRGBO(105, 105, 105, 1);
 
 /// Cette couleur est-elle un métal ?
 ///
+/// **La transparence ne compte pas.** Une touche éteinte est la même couleur
+/// avec moins d'opacité (`fondEteint`) : la comparer telle quelle laissait
+/// une touche d'or éteinte repasser en aplat, seule de son espèce. On
+/// compare donc les trois canaux, et l'opacité se reporte sur la matière.
+///
 /// Comparée sur la valeur, et non dans un ensemble constant : `Color`
 /// redéfinit `==`, ce que Dart refuse dans un `const Set`.
 bool estMetal(Color couleur) =>
-    couleur == kOr ||
-    couleur == kArgent ||
-    couleur == kOrEteint ||
-    couleur == kArgentEteint;
+    _memeTeinte(couleur, kOr) ||
+    _memeTeinte(couleur, kArgent) ||
+    _memeTeinte(couleur, kOrEteint) ||
+    _memeTeinte(couleur, kArgentEteint);
+
+bool _memeTeinte(Color a, Color b) =>
+    (a.toARGB32() | 0xFF000000) == (b.toARGB32() | 0xFF000000);
+
+/// L'opacité d'une couleur, celle qu'une touche éteinte lui a retirée.
+double _opacite(Color couleur) => ((couleur.toARGB32() >> 24) & 0xFF) / 255;
 
 bool _estEteint(Color couleur) =>
-    couleur == kOrEteint || couleur == kArgentEteint;
+    _memeTeinte(couleur, kOrEteint) || _memeTeinte(couleur, kArgentEteint);
 
 /// Le fichier de la feuille, ou `null` si ce n'est pas un métal.
 String? feuilleDe(Color couleur) {
-  if (couleur == kOr || couleur == kOrEteint) {
+  if (_memeTeinte(couleur, kOr) || _memeTeinte(couleur, kOrEteint)) {
     return 'assets/images/feuille_or.webp';
   }
-  if (couleur == kArgent || couleur == kArgentEteint) {
+  if (_memeTeinte(couleur, kArgent) || _memeTeinte(couleur, kArgentEteint)) {
     return 'assets/images/feuille_argent.webp';
   }
   return null;
@@ -86,8 +97,10 @@ ui.Image? _or;
 ui.Image? _argent;
 
 ui.Image? _imageDe(Color couleur) {
-  if (couleur == kOr || couleur == kOrEteint) return _or;
-  if (couleur == kArgent || couleur == kArgentEteint) return _argent;
+  if (_memeTeinte(couleur, kOr) || _memeTeinte(couleur, kOrEteint)) return _or;
+  if (_memeTeinte(couleur, kArgent) || _memeTeinte(couleur, kArgentEteint)) {
+    return _argent;
+  }
   return null;
 }
 
@@ -176,9 +189,14 @@ Paint peintureDe(Color couleur, Rect zone) {
     return p;
   }
   p.shader = motif;
-  if (_estEteint(couleur)) {
-    p.colorFilter = const ColorFilter.mode(
-      _ombreDesEteints,
+  // `modulate` multiplie les quatre canaux : un gris assombrit la feuille,
+  // et l'alpha lui rend l'exacte transparence que la couleur portait.
+  final opacite = _opacite(couleur);
+  final sombre = _estEteint(couleur);
+  if (sombre || opacite < 1) {
+    final base = sombre ? _ombreDesEteints : const Color(0xFFFFFFFF);
+    p.colorFilter = ColorFilter.mode(
+      base.withValues(alpha: opacite),
       BlendMode.modulate,
     );
   }
@@ -189,16 +207,29 @@ Paint peintureDe(Color couleur, Rect zone) {
 ///
 /// Rendu en décoration plutôt qu'en couleur parce qu'un `Container`
 /// n'accepte pas les deux à la fois.
-BoxDecoration fondDe(Color couleur, {BorderRadius? rayon}) {
+BoxDecoration fondDe(
+  Color couleur, {
+  BorderRadius? rayon,
+  BoxShape forme = BoxShape.rectangle,
+  BoxBorder? bordure,
+}) {
   final asset = estMetal(couleur) && feuillesPretes ? feuilleDe(couleur) : null;
   if (asset == null) {
-    return BoxDecoration(color: couleur, borderRadius: rayon);
+    return BoxDecoration(
+      color: couleur,
+      borderRadius: rayon,
+      shape: forme,
+      border: bordure,
+    );
   }
   return BoxDecoration(
     borderRadius: rayon,
+    shape: forme,
+    border: bordure,
     image: DecorationImage(
       image: AssetImage(asset),
       fit: BoxFit.cover,
+      opacity: _opacite(couleur),
       colorFilter: _estEteint(couleur)
           ? const ColorFilter.mode(_ombreDesEteints, BlendMode.modulate)
           : null,

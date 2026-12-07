@@ -395,9 +395,22 @@ micro-reflets qui ne suivent aucune règle.
 
 `lib/ui/metal.dart` part donc de deux photographies de feuille
 (`assets/images/feuille_or.webp`, `feuille_argent.webp`, 640², ~95 Ko
-chacune) et y **découpe** les formes, partout où ces couleurs sont peintes :
-touches, pictogrammes, mots de touche, signes des pièces, zones de
-ralliement, bandeaux, bandes de prises et aperçus du composeur.
+chacune) et en habille les formes.
+
+**Règle, et non liste de cas.** Nino : « tout ce qui utilisait couleurs 1 et
+2 doit jouer le jeu. » Trois portes d'entrée, et tout passe par elles :
+`fondDe(couleur)` pour un fond (avec sa forme, son rayon et sa bordure),
+`peintureDe(couleur, zone)` pour un dessin sur toile, `EnMetal` pour un
+dessin déjà peint. Touches, pictogrammes, mots de touche, signes des pièces,
+hexagone du Chevalier, zones de ralliement, bandeaux, bandes de prises,
+bulles de discussion — ordinaires et criées —, avis d'enveloppe, pastilles
+de non-lus, cases de correspondance, ronds du choix de couleur, aperçus du
+composeur et bouton d'envoi.
+
+**La transparence ne change pas la matière** : une touche éteinte est la
+même couleur avec moins d'opacité, et `estMetal` compare donc les trois
+canaux seulement — sans quoi une touche d'or éteinte restait le seul aplat
+de l'écran. L'opacité se reporte sur la feuille.
 
 **Chaque forme reçoit une feuille entière, mise à sa taille.** L'autre façon
 a été essayée — une seule feuille tendue derrière l'écran, les formes

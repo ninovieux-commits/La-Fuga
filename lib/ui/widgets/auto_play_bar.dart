@@ -24,6 +24,7 @@ import '../../engine/piece.dart';
 import '../../game/vitesse_lecture.dart';
 import '../../i18n/translations.dart';
 import '../../theme/themes.dart';
+import '../metal.dart';
 import '../scale.dart';
 import 'etoile_favori.dart';
 import 'player_panel.dart';
@@ -309,7 +310,7 @@ class _PeintreSigne extends CustomPainter {
       canvas.drawPath(forme, cerne);
       canvas.restore();
     }
-    canvas.drawPath(forme, Paint()..color = couleur);
+    canvas.drawPath(forme, peintureDe(couleur, forme.getBounds()));
   }
 
   @override

@@ -298,7 +298,14 @@ void paintPiece(
         i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
       }
       path.close();
-      canvas.drawPath(path, Paint()..color = isDeepGrey ? bg : accent);
+      // L'HEXAGONE DU CHEVALIER EST LE SEUL CORPS DE PIÈCE À LA COULEUR DU
+      // CAMP : les autres ont un corps blanc ou noir et n'en portent que le
+      // signe. Il lui faut donc la feuille comme aux signes, sans quoi il
+      // reste le seul aplat du plateau.
+      canvas.drawPath(
+        path,
+        isDeepGrey ? (Paint()..color = bg) : peintureDe(accent, box),
+      );
       canvas.drawPath(path, line);
       if (isDeepGrey) {
         // Centre hexagonal réduit, à la couleur du camp.

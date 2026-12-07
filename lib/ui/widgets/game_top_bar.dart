@@ -596,7 +596,7 @@ final class _PausePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final barWidth = size.width * 0.32;
-    final paint = Paint()..color = couleur;
+    final paint = peintureDe(couleur, Offset.zero & size);
     // LE MÊME TRAIT NOIR QUE LES PICTOGRAMMES, pour que la pause se détache
     // comme ses voisines du fond de sa touche.
     //

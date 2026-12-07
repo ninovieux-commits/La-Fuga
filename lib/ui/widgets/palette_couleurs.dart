@@ -29,6 +29,7 @@ import 'package:flutter/material.dart';
 import '../../i18n/translations.dart';
 import '../../state/settings.dart';
 import '../../theme/themes.dart';
+import '../metal.dart';
 import '../scale.dart';
 import 'fuga_button.dart';
 import 'fuga_popup.dart';
@@ -389,10 +390,12 @@ class _CorpsDeLaPaletteState extends State<CorpsDeLaPalette> {
   Widget _rond(Color c) => Container(
     width: touchHeight() * 0.46,
     height: touchHeight() * 0.46,
-    decoration: BoxDecoration(
-      color: c,
-      shape: BoxShape.circle,
-      border: Border.all(color: Colors.white, width: S(1.5)),
+    // Une couleur se choisit TELLE QU'ELLE SERA : l'or doit se montrer en or
+    // dans le rond qui sert à le prendre.
+    decoration: fondDe(
+      c,
+      forme: BoxShape.circle,
+      bordure: Border.all(color: Colors.white, width: S(1.5)),
     ),
   );
 
@@ -627,10 +630,10 @@ class _Pastille extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
     onTap: onTap,
     child: Container(
-      decoration: BoxDecoration(
-        color: couleur,
-        shape: BoxShape.circle,
-        border: Border.all(
+      decoration: fondDe(
+        couleur,
+        forme: BoxShape.circle,
+        bordure: Border.all(
           color: choisie ? Colors.white : Colors.black54,
           width: choisie ? S(3) : S(1),
         ),

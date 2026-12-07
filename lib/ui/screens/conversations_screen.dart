@@ -25,6 +25,7 @@ import '../../net/profile.dart';
 import '../../state/messages_caches.dart';
 import '../../state/settings.dart';
 import '../../theme/themes.dart';
+import '../metal.dart';
 import '../scale.dart';
 import '../suit_les_reglages.dart';
 import '../widgets/choix_du_defi.dart';
@@ -1657,35 +1658,45 @@ class _ConversationScreenState extends State<ConversationScreen>
             SizedBox(width: S(6)),
             _toucheDesPieces(palette),
             SizedBox(width: S(6)),
-            FilledButton(
-              onPressed: _send,
-              // Elle avait d'abord rétréci — « on peut réduire légèrement la
-              // taille du bouton envoyer » — puis Nino l'a revue dans sa
-              // rangée : « j'aimerais que le bouton envoyer soit un peu plus
-              // gros et le mot écrit en noir plutôt que bleu. »
-              //
-              // Le bleu n'était pas un choix : sans encre donnée, une
-              // `FilledButton` écrit dans la couleur que Material juge
-              // lisible sur son fond, et sur le doré du thème il tombait sur
-              // le bleu de sa palette par défaut. Le noir est celui des
-              // bulles, qui portent la même couleur.
-              style: FilledButton.styleFrom(
-                backgroundColor: palette.clair,
-                // BLANC, comme tout le reste. Nino : « il ne doit plus y
-                // avoir de texte en noir du coup, tous les textes doivent
-                // être blancs ou gris. » Le mot avait été mis en noir
-                // pour chasser le bleu d'usine de Material ; c'est le
-                // blanc cerné qui s'en charge maintenant.
-                foregroundColor: Colors.white,
-                side: kTraitDeTouche,
-                padding: EdgeInsets.symmetric(horizontal: S(16)),
-                minimumSize: Size(0, touchHeight() * 0.9),
-                textStyle: TextStyle(
-                  fontSize: SF(15),
-                  fontWeight: FontWeight.bold,
-                ),
+            // LA FEUILLE PASSE DERRIÈRE, pas dedans : `backgroundColor` ne
+            // prend qu'une couleur, et c'était la dernière touche du jeu à
+            // rester un aplat doré. Le rayon est celui d'un stade — la
+            // moitié de la hauteur —, donc la forme ne bouge pas d'un pixel.
+            DecoratedBox(
+              decoration: fondDe(
+                palette.clair,
+                rayon: BorderRadius.circular(touchHeight() * 0.45),
               ),
-              child: Texte(T('Envoyer')),
+              child: FilledButton(
+                onPressed: _send,
+                // Elle avait d'abord rétréci — « on peut réduire légèrement la
+                // taille du bouton envoyer » — puis Nino l'a revue dans sa
+                // rangée : « j'aimerais que le bouton envoyer soit un peu plus
+                // gros et le mot écrit en noir plutôt que bleu. »
+                //
+                // Le bleu n'était pas un choix : sans encre donnée, une
+                // `FilledButton` écrit dans la couleur que Material juge
+                // lisible sur son fond, et sur le doré du thème il tombait sur
+                // le bleu de sa palette par défaut. Le noir est celui des
+                // bulles, qui portent la même couleur.
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  // BLANC, comme tout le reste. Nino : « il ne doit plus y
+                  // avoir de texte en noir du coup, tous les textes doivent
+                  // être blancs ou gris. » Le mot avait été mis en noir
+                  // pour chasser le bleu d'usine de Material ; c'est le
+                  // blanc cerné qui s'en charge maintenant.
+                  foregroundColor: Colors.white,
+                  side: kTraitDeTouche,
+                  padding: EdgeInsets.symmetric(horizontal: S(16)),
+                  minimumSize: Size(0, touchHeight() * 0.9),
+                  textStyle: TextStyle(
+                    fontSize: SF(15),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                child: Texte(T('Envoyer')),
+              ),
             ),
           ],
         ),

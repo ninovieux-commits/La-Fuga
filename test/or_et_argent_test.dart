@@ -59,12 +59,22 @@ void main() {
       expect(estMetal(const Color(0xFFFFFFFF)), isFalse);
     });
 
+    test('la transparence ne change pas la matière', () {
+      // Une touche éteinte, c'est la même couleur avec moins d'opacité
+      // (`fondEteint`). Comparée telle quelle, une touche d'or éteinte
+      // repassait en aplat — seule de son espèce sur tout l'écran.
+      expect(estMetal(kOr.withValues(alpha: 0.4)), isTrue);
+      expect(estMetal(kArgentEteint.withValues(alpha: 0.4)), isTrue);
+      expect(estMetal(kGrisTouche.withValues(alpha: 0.4)), isFalse);
+    });
+
     test('chaque métal sait de quelle feuille il vient', () {
       expect(feuilleDe(kOr), contains('feuille_or'));
       expect(feuilleDe(kOrEteint), contains('feuille_or'));
       expect(feuilleDe(kArgent), contains('feuille_argent'));
       expect(feuilleDe(kArgentEteint), contains('feuille_argent'));
       expect(feuilleDe(kGrisTouche), isNull);
+      expect(feuilleDe(kOr.withValues(alpha: 0.4)), contains('feuille_or'));
     });
   });
 
@@ -138,6 +148,27 @@ void main() {
 
     test('une zone vide ne peint rien de spécial', () {
       expect(peintureDe(kOr, Rect.zero).shader, isNull);
+    });
+
+    test('une touche éteinte garde la feuille, en plus transparent', () {
+      final fond = fondDe(kOr.withValues(alpha: 0.4));
+      expect(fond.image, isNotNull);
+      expect(fond.image!.opacity, closeTo(0.4, 0.01));
+    });
+
+    test('la forme et la bordure traversent', () {
+      final rond = fondDe(
+        kArgent,
+        forme: BoxShape.circle,
+        bordure: Border.all(color: const Color(0xFFFFFFFF)),
+      );
+      expect(rond.shape, BoxShape.circle);
+      expect(rond.border, isNotNull);
+      expect(rond.image, isNotNull);
+      // Et sans métal, la couleur plate les garde aussi.
+      final plat = fondDe(kGrisTouche, forme: BoxShape.circle);
+      expect(plat.shape, BoxShape.circle);
+      expect(plat.color?.toARGB32(), kGrisTouche.toARGB32());
     });
 
     test('un fond de métal porte la feuille, sans couleur plate', () {

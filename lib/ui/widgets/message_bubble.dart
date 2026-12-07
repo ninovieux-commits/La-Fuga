@@ -51,6 +51,7 @@ import '../../state/settings.dart';
 import '../../theme/themes.dart';
 import '../mesure_emoji.dart';
 import '../pieces_emoji.dart';
+import '../metal.dart';
 import '../scale.dart';
 import '../texte_emoji.dart';
 import 'bulle_cri.dart';
@@ -237,7 +238,7 @@ class MessageBubble extends StatelessWidget {
       constraints: large,
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: S(14), vertical: S(10)),
-        decoration: BoxDecoration(color: fond, borderRadius: coins),
+        decoration: fondDe(fond, rayon: coins),
         // LE MÊME TRAIT QUE LES TOUCHES, EN PREMIER PLAN. Nino : « les bulles
         // de messages partout où il en apparaît. »
         //

@@ -49,6 +49,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../metal.dart';
 import '../scale.dart';
 import 'picto_touche.dart';
 import '../texte_emoji.dart';
@@ -200,7 +201,7 @@ class PeintreBulleCri extends CustomPainter {
       size.width - 2 * marge,
       size.height - 2 * marge,
     );
-    final peinture = Paint()..color = fond;
+    final peinture = peintureDe(fond, boite);
 
     // Une bulle plus petite que ses pics n'arrive pas — la marge fait partie
     // de son rembourrage — mais un contour vide planterait le dessin.
