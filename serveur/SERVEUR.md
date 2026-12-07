@@ -980,3 +980,23 @@ cache pas.
 | `patch_profil_favori.py` | `/get_profile` rend `is_favorite` et `is_blocked` : la touche sait quoi dire |
 | `patch_profil_parties.py` | `/corr_list_public` : les parties en cours d'un autre joueur, sur son profil |
 | `tests/` | tous les tests de cette page (`tests/README.md`) |
+| `patch_suppression_compte.py` | la suppression de compte, la page web `/suppression` et la politique de confidentialité |
+| `etat_des_patchs.py` | ce que le serveur porte déjà, patch par patch (voir ci-dessous) |
+
+## Savoir ce que le serveur porte déjà
+
+`server.py` ne vit pas dans ce dépôt : il est le seul à savoir ce qu'il porte.
+Deux fois de suite on a cru qu'un patch dormait alors qu'il tournait depuis des
+semaines — il a fallu, chaque fois, le refus du patch lui-même pour trancher.
+
+    python3 etat_des_patchs.py /home/ubuntu/lafuga/server.py
+
+Le relevé lit chaque patch du dossier, cherche dans le serveur le texte
+d'avant et celui d'après, et classe : à appliquer, déjà en place,
+indécidable, ou **partiel**. Ce dernier est le seul qu'on ne verrait nulle
+part ailleurs : la moitié des corrections d'un patch est passée, et plus aucun
+patch n'acceptera de finir le travail — les leurs refusent dès qu'une ancre
+manque, ce qui est exactement ce qu'on leur demande.
+
+Il ne modifie rien, il lit. `tests/test_etat_des_patchs.py` le vérifie sur des
+fichiers fabriqués dont on connaît l'état d'avance, la non-écriture comprise.
