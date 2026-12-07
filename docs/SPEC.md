@@ -404,6 +404,14 @@ forme : deux pièces voisines montrent deux morceaux voisins de la même
 feuille, et le reflet se poursuit de l'une à l'autre. Quarante pièces
 portant chacune le même petit carré d'or, l'œil le voit tout de suite.
 
+**Provenance des deux feuilles** : images produites par Gemini à la demande
+de Nino, décembre 2026. Google ne revendique pas la propriété de ce que son
+modèle produit et n'exige pas d'attribution ; en contrepartie il n'offre
+aucune garantie contre un tiers, et une image purement générée n'est
+probablement pas protégeable — on ne pourrait donc pas empêcher quelqu'un de
+la reprendre. Sans conséquence pour une texture abstraite, mais c'est écrit
+ici pour qu'on sache d'où elle vient le jour où la question se pose.
+
 Le logo du menu est une **image** et non un dessin : `tool/logos_metal.py`
 refait `logo_imperial.webp` et `logo_royal.webp` en y posant la feuille,
 depuis les originaux gardés dans `tool/logos_source/`.
