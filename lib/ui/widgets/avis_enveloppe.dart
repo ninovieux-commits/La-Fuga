@@ -25,7 +25,6 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../metal.dart';
 import '../scale.dart';
 import 'fuga_button.dart';
 import 'texte.dart';
@@ -52,10 +51,10 @@ class AvisEnveloppe extends StatelessWidget {
     alignment: deMoi ? Alignment.centerRight : Alignment.centerLeft,
     child: Container(
       padding: EdgeInsets.symmetric(horizontal: S(10), vertical: S(4)),
-      decoration: fondDe(
-        couleur,
-        rayon: BorderRadius.circular(S(8)),
-        bordure: const Border.fromBorderSide(kTraitDeTouche),
+      decoration: BoxDecoration(
+        color: couleur,
+        borderRadius: BorderRadius.circular(S(8)),
+        border: const Border.fromBorderSide(kTraitDeTouche),
       ),
       child: Texte(
         texte,

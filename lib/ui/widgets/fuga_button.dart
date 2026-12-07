@@ -8,7 +8,6 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../theme/themes.dart';
-import '../metal.dart';
 import '../scale.dart';
 import 'picto_touche.dart';
 
@@ -172,51 +171,42 @@ class FugaButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = radius ?? S(18);
-    // UNE TOUCHE D'OR N'EST PAS UNE TOUCHE JAUNE : quand la couleur de fond
-    // est un métal, elle prend son reflet. Le `Material` se met alors en
-    // retrait et c'est l'`Ink` qui porte le fond, pour que l'onde du
-    // toucher continue de se voir par-dessus.
     final button = Material(
-      color: estMetal(color) ? const Color(0x00000000) : color,
+      color: color,
       shape: formeDeTouche(BorderRadius.circular(r)),
-      child: Ink(
-        decoration: estMetal(color)
-            ? fondDe(color, rayon: BorderRadius.circular(r))
-            : null,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(r),
-          onTap: onPressed,
-          child: Center(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: S(10)),
-              // Le texte RÉTRÉCIT plutôt que d'être coupé, quoi qu'il arrive.
-              // Une touche a une largeur, le texte en a une autre, et Flutter
-              // tranche l'excédent SANS lever la moindre erreur : un libellé
-              // trop long part en production amputé, et seul l'œil le voit.
-              // Les dix langues ne font pas la même longueur — la garantie est
-              // donc ici, dans la touche, et non dans un test qui espère.
-              //
-              // La marge reste en dehors : seules les lettres se réduisent, le
-              // texte ne vient jamais lécher le bord.
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                // LE MOT PORTE LE TRAIT NOIR, comme les symboles. Nino :
-                // « toutes les écritures sur les boutons doivent avoir le
-                // contour comme en analyse. Idéalement tous les boutons de
-                // l'app avec des textes doivent avoir ce contour. » C'est donc
-                // ici qu'il se pose, dans LA touche, et non une fois par
-                // écran : une touche qui porte un mot le porte cerné.
-                child:
-                    enfant ??
-                    MotTouche(
-                      texte: text,
-                      couleur: textColor ?? encreSurTouche(color),
-                      style: TextStyle(
-                        fontSize: fontSize ?? SF(16),
-                        fontWeight: FontWeight.bold,
-                      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(r),
+        onTap: onPressed,
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: S(10)),
+            // Le texte RÉTRÉCIT plutôt que d'être coupé, quoi qu'il arrive.
+            // Une touche a une largeur, le texte en a une autre, et Flutter
+            // tranche l'excédent SANS lever la moindre erreur : un libellé
+            // trop long part en production amputé, et seul l'œil le voit.
+            // Les dix langues ne font pas la même longueur — la garantie est
+            // donc ici, dans la touche, et non dans un test qui espère.
+            //
+            // La marge reste en dehors : seules les lettres se réduisent, le
+            // texte ne vient jamais lécher le bord.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              // LE MOT PORTE LE TRAIT NOIR, comme les symboles. Nino :
+              // « toutes les écritures sur les boutons doivent avoir le
+              // contour comme en analyse. Idéalement tous les boutons de
+              // l'app avec des textes doivent avoir ce contour. » C'est donc
+              // ici qu'il se pose, dans LA touche, et non une fois par
+              // écran : une touche qui porte un mot le porte cerné.
+              child:
+                  enfant ??
+                  MotTouche(
+                    texte: text,
+                    couleur: textColor ?? encreSurTouche(color),
+                    style: TextStyle(
+                      fontSize: fontSize ?? SF(16),
+                      fontWeight: FontWeight.bold,
                     ),
-              ),
+                  ),
             ),
           ),
         ),

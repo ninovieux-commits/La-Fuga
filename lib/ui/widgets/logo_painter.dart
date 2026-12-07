@@ -10,8 +10,6 @@ library;
 import 'dart:math' as math;
 import 'dart:ui';
 
-import '../metal.dart';
-
 /// Dessine la rosace colorée, centrée sur ([cx], [cy]).
 void paintLogo(
   Canvas canvas,
@@ -37,13 +35,7 @@ void paintLogo(
       ..lineTo(cx + outerR * math.cos(a2), cy + outerR * math.sin(a2))
       ..lineTo(cx + innerR * math.cos(a2), cy + innerR * math.sin(a2))
       ..close();
-    // Chaque segment porte son propre reflet, sur SA boîte : un dégradé
-    // étendu à toute la rosace donnerait huit morceaux d'une même nappe,
-    // et non huit pièces de métal.
-    canvas.drawPath(
-      path,
-      peintureDe(i.isEven ? clair : fonce, path.getBounds()),
-    );
+    canvas.drawPath(path, Paint()..color = i.isEven ? clair : fonce);
   }
 
   // Petits triangles dans les intervalles, noir et blanc en alternance.

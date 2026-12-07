@@ -27,7 +27,6 @@ import '../../game/sound_player.dart';
 import '../../i18n/translations.dart';
 import '../../state/settings.dart';
 import '../../theme/themes.dart';
-import '../metal.dart';
 import '../scale.dart';
 import '../suit_les_reglages.dart';
 import '../widgets/bandeau_prises.dart';
@@ -516,9 +515,9 @@ class _PremoveScreenState extends State<PremoveScreen>
     required ThemePalette palette,
   }) => Container(
     padding: EdgeInsets.symmetric(horizontal: S(8), vertical: S(3)),
-    decoration: fondDe(
-      mienne ? palette.clair : palette.fonceDim,
-      rayon: BorderRadius.circular(S(6)),
+    decoration: BoxDecoration(
+      color: mienne ? palette.clair : palette.fonceDim,
+      borderRadius: BorderRadius.circular(S(6)),
     ),
     child: Texte(
       notation,

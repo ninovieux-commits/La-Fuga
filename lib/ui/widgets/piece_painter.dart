@@ -17,7 +17,6 @@ import 'dart:ui';
 import '../../engine/board.dart';
 import '../../engine/piece.dart';
 import '../../theme/themes.dart';
-import '../metal.dart';
 import '../scale.dart';
 import 'picto_touche.dart';
 import 'theme_image_cache.dart';
@@ -201,11 +200,9 @@ void paintPiece(
     ..color = stroke
     ..style = PaintingStyle.stroke
     ..strokeWidth = outlineWidth;
-  // LE SIGNE DE LA PIÈCE PORTE LE MÉTAL, quand la couleur du camp en est un.
-  // Le dégradé court sur TOUTE la pièce et non sur chaque trait : les deux
-  // branches d'une croix doivent appartenir au même morceau de métal, l'une
-  // prise dans la lumière, l'autre dans l'ombre.
-  final acc = peintureDe(accent, box)..strokeCap = StrokeCap.round;
+  final acc = Paint()
+    ..color = accent
+    ..strokeCap = StrokeCap.round;
 
   // Le joueur Noir voit le plateau tourné à 180° : les deux axes s'inversent.
   final axis = flipped ? 1 : -1;
@@ -243,7 +240,7 @@ void paintPiece(
       canvas.drawCircle(centre, inner / 2, line);
       if (isDeepGrey) {
         // Nurse deepgrey : un point plein au centre, à la couleur du camp.
-        canvas.drawCircle(centre, inner * 0.24, peintureDe(accent, box));
+        canvas.drawCircle(centre, inner * 0.24, Paint()..color = accent);
       }
 
     case PieceType.heritier:
@@ -285,7 +282,7 @@ void paintPiece(
         canvas.drawPath(ringAround(inner / 2), fill);
         canvas.drawPath(
           ringAround((inner - 2 * d) / 2),
-          peintureDe(accent, box),
+          Paint()..color = accent,
         );
         canvas.drawCircle(centre, inner / 2, line);
       }
@@ -298,14 +295,7 @@ void paintPiece(
         i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
       }
       path.close();
-      // L'HEXAGONE DU CHEVALIER EST LE SEUL CORPS DE PIÈCE À LA COULEUR DU
-      // CAMP : les autres ont un corps blanc ou noir et n'en portent que le
-      // signe. Il lui faut donc la feuille comme aux signes, sans quoi il
-      // reste le seul aplat du plateau.
-      canvas.drawPath(
-        path,
-        isDeepGrey ? (Paint()..color = bg) : peintureDe(accent, box),
-      );
+      canvas.drawPath(path, Paint()..color = isDeepGrey ? bg : accent);
       canvas.drawPath(path, line);
       if (isDeepGrey) {
         // Centre hexagonal réduit, à la couleur du camp.
@@ -321,7 +311,7 @@ void paintPiece(
               : small.lineTo(scaled.dx, scaled.dy);
         }
         small.close();
-        canvas.drawPath(small, peintureDe(accent, box));
+        canvas.drawPath(small, Paint()..color = accent);
       }
   }
 }
@@ -369,12 +359,7 @@ void _paintDots(
       // l'écran : d'où le signe inversé sur dy.
       Offset(centre.dx + dc * off, centre.dy - dr * off),
       radius,
-      isBig
-          ? (Paint()..color = bigColor)
-          : peintureDe(
-              accent,
-              Rect.fromCircle(center: centre, radius: inner / 2),
-            ),
+      Paint()..color = isBig ? bigColor : accent,
     );
   }
 }

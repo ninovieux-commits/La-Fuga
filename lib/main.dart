@@ -11,7 +11,6 @@ import 'i18n/translations.dart';
 import 'net/online_service.dart';
 import 'net/push_notifications.dart';
 import 'state/settings.dart';
-import 'ui/metal.dart';
 import 'ui/scale.dart';
 import 'ui/theme_fuga.dart';
 import 'ui/screens/menu_screen.dart';
@@ -46,12 +45,6 @@ Future<void> main() async {
   // Notifications push : comme en Kivy, on ne bloque pas le démarrage pour
   // elles et une erreur ne coûte que les notifications.
   unawaited(PushNotifications.init());
-
-  // Les feuilles d'or et d'argent d'Impérial et de Royal. Sans attendre non
-  // plus : tant qu'elles ne sont pas décodées, ces deux thèmes se peignent à
-  // plat, c'est-à-dire exactement comme avant. Rien ne clignote, rien ne
-  // manque, et le menu s'ouvre à la même vitesse qu'un thème sans feuille.
-  unawaited(chargeLesFeuilles());
 
   runApp(const FugaApp());
 }

@@ -1,14 +1,21 @@
-/// Aperçu des couleurs d'Impérial et de Royal : or et argent.
+/// Aperçu d'Impérial et de Royal : le menu, une conversation, un plateau.
 ///
-/// Nino : « les couleurs système des thèmes royal et impérial sont jaune et
-/// gris. Dans l'idée c'était censé être or et argent. »
+/// Né d'un essai de matière — de l'or et de l'argent posés sur toutes les
+/// formes du jeu — que Nino a finalement écarté : « bon finalement j'aime
+/// pas. Laisse le uniquement pour le logo. » Les thèmes sont donc revenus à
+/// leurs aplats, et il ne reste de l'essai que la feuille des deux logos,
+/// posée une fois pour toutes par `tool/logos_metal.py`.
+///
+/// L'aperçu, lui, sert toujours : ce sont les deux seuls thèmes à partager
+/// leurs couleurs, et les regarder côte à côte demanderait autrement de
+/// lancer l'application deux fois.
 ///
 /// Ce fichier ne sert qu'à dessiner : il ne fait pas partie de
-/// l'application. Il dessine le menu TEL QUE LE THÈME EST au moment où on le
-/// lance — c'est le script `tool/apercu_or_argent.sh` qui change les
-/// couleurs entre deux rendus, puis remet le fichier d'origine.
+/// l'application.
 ///
-///     APERCU_NOM=actuel flutter test tool/apercu_or_argent.dart
+///     APERCU_NOM=essai flutter test tool/apercu_imperial.dart
+///
+/// écrit les PNG dans `tool/apercus/or_argent/`.
 library;
 
 import 'dart:convert';
@@ -34,7 +41,6 @@ import 'package:lafuga/net/online_client.dart';
 import 'package:lafuga/net/online_service.dart';
 import 'package:lafuga/state/settings.dart';
 import 'package:lafuga/theme/theme_assets.dart';
-import 'package:lafuga/ui/metal.dart';
 import 'package:lafuga/ui/scale.dart';
 import 'package:lafuga/ui/screens/conversations_screen.dart';
 import 'package:lafuga/ui/screens/menu_screen.dart';
@@ -204,7 +210,6 @@ Future<void> main() async {
           await police.load();
         }
         // Les feuilles d'or et d'argent : sans elles tout se peint à plat.
-        await chargeLesFeuilles();
       });
 
       await tester.pumpWidget(
@@ -238,11 +243,6 @@ Future<void> main() async {
           'assets/images/deepgrey_silhouette.webp',
           'assets/images/plus.webp',
           'assets/images/titre.webp',
-          // Les feuilles d'or et d'argent : le fond des touches passe par une
-          // image d'asset, qui se résout en différé. Sans ce préchargement,
-          // l'aperçu photographie une touche vide.
-          'assets/images/feuille_or.webp',
-          'assets/images/feuille_argent.webp',
         ]) {
           await precacheImage(AssetImage(asset), contexte);
         }
@@ -299,7 +299,6 @@ Future<void> main() async {
             ).readAsBytes().then((o) => ByteData.view(o.buffer)),
           );
         await icones.load();
-        await chargeLesFeuilles();
       });
 
       await tester.pumpWidget(
@@ -317,13 +316,6 @@ Future<void> main() async {
       await tester.runAsync(() async {
         for (final e in find.byType(Image).evaluate().toList()) {
           await precacheImage((e.widget as Image).image, e);
-        }
-        final contexte = tester.element(find.byType(MaterialApp));
-        for (final asset in [
-          'assets/images/feuille_or.webp',
-          'assets/images/feuille_argent.webp',
-        ]) {
-          await precacheImage(AssetImage(asset), contexte);
         }
       });
       await tester.pumpAndSettle();
@@ -377,7 +369,6 @@ Future<void> main() async {
           await police.load();
         }
         // Les feuilles d'or et d'argent : sans elles tout se peint à plat.
-        await chargeLesFeuilles();
       });
 
       await tester.pumpWidget(
@@ -397,14 +388,12 @@ Future<void> main() async {
         for (final e in images) {
           await precacheImage((e.widget as Image).image, e);
         }
-        final contexte = tester.element(find.byType(ReplayScreen));
         final fond = imagesFor(Settings.instance.themeAxes.general)?.background;
-        for (final asset in [
-          if (fond != null) fond,
-          'assets/images/feuille_or.webp',
-          'assets/images/feuille_argent.webp',
-        ]) {
-          await precacheImage(AssetImage(asset), contexte);
+        if (fond != null) {
+          await precacheImage(
+            AssetImage(fond),
+            tester.element(find.byType(ReplayScreen)),
+          );
         }
       });
       await tester.pumpAndSettle();

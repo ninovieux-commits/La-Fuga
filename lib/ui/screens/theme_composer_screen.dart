@@ -13,7 +13,6 @@ import '../../net/online_service.dart';
 import '../../state/settings.dart';
 import '../../theme/theme_assets.dart';
 import '../../theme/themes.dart';
-import '../metal.dart';
 import '../scale.dart';
 import '../suit_les_reglages.dart';
 import '../widgets/fuga_background.dart';
@@ -194,11 +193,11 @@ class _ThemeComposerScreenState extends State<ThemeComposerScreen>
         width: S(78),
         margin: EdgeInsets.symmetric(horizontal: S(4), vertical: S(6)),
         padding: EdgeInsets.all(S(4)),
-        decoration: fondDe(
-          chosen
+        decoration: BoxDecoration(
+          color: chosen
               ? paletteOf(_axes.general).clair
               : Colors.white.withValues(alpha: 0.06),
-          rayon: BorderRadius.circular(S(10)),
+          borderRadius: BorderRadius.circular(S(10)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -303,14 +302,18 @@ class _ThemeComposerScreenState extends State<ThemeComposerScreen>
 
   /// Aperçu « général » : le foncé du thème, avec son clair au centre.
   Widget _colorPreview(ThemePalette palette) => Container(
-    // L'aperçu montre la couleur TELLE QU'ELLE SERA : un thème d'or doit se
-    // choisir sur de l'or, pas sur un carré jaune.
-    decoration: fondDe(palette.fonce, rayon: BorderRadius.circular(S(8))),
+    decoration: BoxDecoration(
+      color: palette.fonce,
+      borderRadius: BorderRadius.circular(S(8)),
+    ),
     child: Center(
       child: Container(
         width: S(24),
         height: S(24),
-        decoration: fondDe(palette.clair, rayon: BorderRadius.circular(S(5))),
+        decoration: BoxDecoration(
+          color: palette.clair,
+          borderRadius: BorderRadius.circular(S(5)),
+        ),
       ),
     ),
   );

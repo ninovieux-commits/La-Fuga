@@ -37,7 +37,6 @@ import 'package:flutter/material.dart';
 
 import '../../state/settings.dart';
 import '../../theme/themes.dart';
-import '../metal.dart';
 import '../scale.dart';
 import '../suit_les_reglages.dart';
 import 'fuga_button.dart';
@@ -69,13 +68,13 @@ class _PastilleNonLueState extends State<PastilleNonLue> with SuitLesReglages {
     return Container(
       width: widget.cote,
       height: widget.cote,
-      decoration: fondDe(
-        fond,
-        forme: BoxShape.circle,
+      decoration: BoxDecoration(
+        color: fond,
+        shape: BoxShape.circle,
         // Le trait des touches : la pastille se détache de n'importe quel
         // fond, clair comme sombre. Blanc autour d'une pastille noire — la
         // couleur 1 d'un thème composé à la main peut l'être.
-        bordure: Border.fromBorderSide(traitDeTouche(fond)),
+        border: Border.fromBorderSide(traitDeTouche(fond)),
       ),
     );
   }

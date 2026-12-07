@@ -21,7 +21,6 @@ import 'package:flutter/material.dart';
 
 import '../../i18n/translations.dart';
 import '../../theme/themes.dart';
-import '../metal.dart';
 import '../scale.dart';
 import 'fuga_button.dart';
 import 'boule_dialog.dart';
@@ -138,7 +137,7 @@ class GameTopBar extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     // La hauteur vient de la pile (7 % de l'écran), comme le `size_hint` de
     // Kivy : on ne la fixe pas ici.
-    decoration: fondDe(color),
+    color: color,
     // Marge verticale réduite : les touches rondes suivent la hauteur du
     // bandeau, moins de marge veut dire des touches plus grosses.
     padding: EdgeInsets.symmetric(horizontal: S(12), vertical: S(2)),
@@ -467,29 +466,24 @@ class GameTopBar extends StatelessWidget {
     int lignes = 1,
   }) {
     final Widget inner = Material(
-      color: estMetal(color) ? const Color(0x00000000) : color,
+      color: color,
       shape: formeDeTouche(BorderRadius.circular(radius)),
-      child: Ink(
-        decoration: estMetal(color)
-            ? fondDe(color, rayon: BorderRadius.circular(radius))
-            : null,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(radius),
-          onTap: onPressed,
-          child: Center(
-            // Le texte RÉTRÉCIT plutôt que d'être coupé. Les touches ont une
-            // largeur fixe, et un texte trop long n'y lève aucune erreur :
-            // Flutter le tranche en silence. Une traduction plus longue que le
-            // français — « Vorauszüge », « Premovidas » — partait donc amputée
-            // sans que rien ne le dise. Elle se réduit maintenant du strict
-            // nécessaire, et pas d'un point quand elle tient déjà.
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: S(6)),
-              // La marge reste en dehors : seules les lettres se réduisent.
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: _etiquette(label, fontSize, width, lignes),
-              ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(radius),
+        onTap: onPressed,
+        child: Center(
+          // Le texte RÉTRÉCIT plutôt que d'être coupé. Les touches ont une
+          // largeur fixe, et un texte trop long n'y lève aucune erreur :
+          // Flutter le tranche en silence. Une traduction plus longue que le
+          // français — « Vorauszüge », « Premovidas » — partait donc amputée
+          // sans que rien ne le dise. Elle se réduit maintenant du strict
+          // nécessaire, et pas d'un point quand elle tient déjà.
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: S(6)),
+            // La marge reste en dehors : seules les lettres se réduisent.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: _etiquette(label, fontSize, width, lignes),
             ),
           ),
         ),
@@ -596,7 +590,7 @@ final class _PausePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final barWidth = size.width * 0.32;
-    final paint = peintureDe(couleur, Offset.zero & size);
+    final paint = Paint()..color = couleur;
     // LE MÊME TRAIT NOIR QUE LES PICTOGRAMMES, pour que la pause se détache
     // comme ses voisines du fond de sa touche.
     //

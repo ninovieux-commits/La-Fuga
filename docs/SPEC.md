@@ -381,80 +381,34 @@ Un thème courant est un texte composite `general|pieces|logo|menu|board` :
 
 Rétro-compatible : un nom seul sans `|` ⇒ les 5 axes identiques.
 
-### L'or et l'argent — un écart assumé par rapport à Kivy
+### L'or et l'argent d'Impérial et de Royal — dans le logo seulement
 
-Impérial et Royal portent les deux mêmes couleurs : `217,178,76` et
-`191,191,204`. Nino : « dans l'idée c'était censé être or et argent », et
-posées à plat elles donnaient un jaune moutarde et un gris bleuté.
+Les deux thèmes portent les mêmes couleurs, `217,178,76` et `191,191,204`.
+Nino : « dans l'idée c'était censé être or et argent », et posées à plat
+elles donnent un jaune moutarde et un gris bleuté.
 
-**Un aplat ne peut pas faire un métal**, et un dégradé calculé non plus —
-Nino, devant la première version : « c'est moche en fait avec cet effet
-d'ombre à la noix ». Une rampe clair-en-haut sombre-en-bas se lit comme une
-salissure. Ce qui fait l'or, c'est le **grain** : des milliers de
-micro-reflets qui ne suivent aucune règle.
+On a essayé de leur donner une matière : d'abord un dégradé calculé — « c'est
+moche en fait avec cet effet d'ombre à la noix » —, puis deux photographies
+de feuille dont toutes les formes du jeu s'habillaient : touches,
+pictogrammes, pièces, bandeaux, bulles. Verdict : « bon finalement j'aime
+pas. Laisse le uniquement pour le logo. »
 
-`lib/ui/metal.dart` part donc de deux photographies de feuille
-(`assets/images/feuille_or.webp`, `feuille_argent.webp`, 1376 × 768, ~215 Ko
-chacune) et en habille les formes.
+**Il n'en reste donc rien dans le code de l'application.** Les couleurs sont
+des aplats comme dans les quinze autres thèmes, et aucun dessin ne connaît
+de notion de métal.
 
-**La forme se découpe dans la feuille, elle ne l'étire pas** : la feuille
-couvre la forme, puis ce qui dépasse est perdu. Les images sont en paysage
-et en pleine résolution pour cette raison — elles ont d'abord été recadrées
-en carré à 640, et une touche large y entrait avec un fort agrandissement
-qui faisait enfler le grain. Nino : « il faudrait que ça se découpe dans
-l'image plutôt dans ce sens là. Ainsi plusieurs éléments comme les touches
-par exemple auront un grain encore plus fin. »
+Ce qui subsiste tient en un script : `tool/logos_metal.py` refait
+`assets/logos/logo_imperial.webp` et `logo_royal.webp` en remplaçant leurs
+pixels d'or et d'argent par la matière correspondante. Il part des originaux
+et des deux feuilles gardés dans `tool/logos_source/` — hors des assets de
+l'application, qui n'ont pas à les embarquer —, si bien que l'opération est
+rejouable et réversible.
 
-**Règle, et non liste de cas.** Nino : « tout ce qui utilisait couleurs 1 et
-2 doit jouer le jeu. » Trois portes d'entrée, et tout passe par elles :
-`fondDe(couleur)` pour un fond (avec sa forme, son rayon et sa bordure),
-`peintureDe(couleur, zone)` pour un dessin sur toile, `EnMetal` pour un
-dessin déjà peint. Touches, pictogrammes, mots de touche, signes des pièces,
-hexagone du Chevalier, zones de ralliement, bandeaux, bandes de prises,
-bulles de discussion — ordinaires et criées —, avis d'enveloppe, pastilles
-de non-lus, cases de correspondance, ronds du choix de couleur, aperçus du
-composeur, barre de séparation du menu et bouton d'envoi.
-
-**La transparence ne change pas la matière** : une touche éteinte est la
-même couleur avec moins d'opacité, et `estMetal` compare donc les trois
-canaux seulement — sans quoi une touche d'or éteinte restait le seul aplat
-de l'écran. L'opacité se reporte sur la feuille.
-
-**Chaque forme reçoit une feuille entière, mise à sa taille.** L'autre façon
-a été essayée — une seule feuille tendue derrière l'écran, les formes
-découpées dedans — et les reflets s'y poursuivaient d'une pièce à l'autre,
-ce qui faisait une belle matière. Mais le hasard décidait qu'une pièce tombe
-dans une zone sombre, et elle restait terne toute la partie. Nino : « c'est
-plus joli et y a pas des pièces entièrement trop dans l'ombre ». Le grain
-reste en outre le même quelle que soit la taille de l'écran, ce que la
-découpe ne savait pas faire.
-
-**Provenance des deux feuilles** : images produites par Gemini à la demande
-de Nino, décembre 2026. Google ne revendique pas la propriété de ce que son
-modèle produit et n'exige pas d'attribution ; en contrepartie il n'offre
-aucune garantie contre un tiers, et une image purement générée n'est
-probablement pas protégeable — on ne pourrait donc pas empêcher quelqu'un de
-la reprendre. Sans conséquence pour une texture abstraite, mais c'est écrit
-ici pour qu'on sache d'où elle vient le jour où la question se pose.
-
-Le logo du menu est une **image** et non un dessin : `tool/logos_metal.py`
-refait `logo_imperial.webp` et `logo_royal.webp` en y posant la feuille,
-depuis les originaux gardés dans `tool/logos_source/`.
-
-Tant que les feuilles ne sont pas décodées — quelques images au démarrage —
-tout se peint à plat, c'est-à-dire exactement comme avant : rien ne
-clignote, rien ne manque.
-
-**Le métal suit la COULEUR, pas le thème.** Ces quatre valeurs n'existent
-nulle part ailleurs dans `kThemes` — un test le vérifie —, si bien qu'un
-thème composé à la main qui pioche la couleur 1 de Royal a de l'or sans que
-personne ait eu à le prévoir. Les seize autres thèmes ne changent pas d'un
-pixel.
-
-> **Piège serveur :** le serveur **tronque** le thème stocké (historiquement à 40
-> caractères), ce qui casse les composites longs. `_reconcile_theme` compare le thème
-> local complet à sa version tronquée : si elles correspondent, on **garde le local**.
-> À reproduire tel quel dans Flutter.
+> Les deux feuilles ont été produites par Gemini à la demande de Nino. Google
+> ne revendique pas la propriété de ce que son modèle produit et n'exige pas
+> d'attribution ; en contrepartie une image purement générée n'est
+> probablement pas protégeable. Sans conséquence ici, mais écrit pour qu'on
+> sache d'où elles viennent.
 
 ### Ressources par thème
 - Thèmes à images : `themefleurs/`, `themedragon/`, `themebataille/` (médiéval),

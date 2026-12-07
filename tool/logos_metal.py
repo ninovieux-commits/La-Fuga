@@ -1,9 +1,13 @@
 # -*- coding: utf-8 -*-
 """Les logos d'Imperial et de Royal, refaits dans la feuille d'or et d'argent.
 
-Le logo du menu est une IMAGE, et non un dessin : le metal pose a l'execution
-ne l'atteint pas. On remplace donc, dans le fichier lui-meme, les pixels d'or
-par la feuille d'or et les pixels d'argent par celle d'argent.
+Le metal a d'abord ete pose PARTOUT -- touches, pieces, bandeaux, bulles --
+puis retire : « bon finalement j'aime pas. Laisse le uniquement pour le
+logo. » Il ne reste donc que ce script, qui remplace dans le fichier du logo
+les pixels d'or par la feuille d'or et ceux d'argent par celle d'argent.
+
+Le logo du menu est une IMAGE, et non un dessin : c'est ce qui permet de lui
+donner une matiere sans que rien, dans l'application, ait a la connaitre.
 
 La source est `tool/logos_source/`, et non l'asset : un logo deja texture n'a
 plus les couleurs plates qu'on cherche, et relancer le script sur son propre
@@ -20,9 +24,12 @@ ARGENT = (191, 191, 204)
 # Le webp a decale l'or d'une unite par canal : on ne compare pas a l'egalite.
 TOLERANCE = 24
 
+# Les feuilles vivent AVEC les sources des logos, et non dans les assets de
+# l'application : elles ne servent qu'ici. Les y laisser aurait embarque
+# 436 Ko dans chaque installation pour deux fichiers que personne n'ouvre.
 FEUILLES = {
-    "or": "assets/images/feuille_or.webp",
-    "argent": "assets/images/feuille_argent.webp",
+    "or": "tool/logos_source/feuille_or.webp",
+    "argent": "tool/logos_source/feuille_argent.webp",
 }
 
 

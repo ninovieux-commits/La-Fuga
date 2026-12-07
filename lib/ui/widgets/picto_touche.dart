@@ -24,8 +24,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../metal.dart';
-
 /// Part de la touche qu'occupe le dessin — le reste est le carré qu'on voit.
 ///
 /// Deux tiers : le dessin doit remplir la touche sans la manger. Nino l'a
@@ -169,10 +167,7 @@ class PictoTouche extends StatelessWidget {
             ),
             child: _dessin(contourDe(couleur)),
           ),
-        // Le dessin plein prend le reflet du métal, s'il en est un. Les
-        // copies noires posées derrière, elles, n'y touchent pas : le
-        // contour reste un contour.
-        EnMetal(couleur: couleur, child: _dessin(couleur)),
+        _dessin(couleur),
       ],
     ),
   );
@@ -248,40 +243,10 @@ class MotTouche extends StatelessWidget {
   final int maxLines;
 
   @override
-  Widget build(BuildContext context) {
-    final contour = contourDesLettres(couleur);
-
-    // UN MOT D'OR PREND LE DÉGRADÉ DANS SON ENCRE MÊME.
-    //
-    // On a d'abord superposé deux textes — le contour seul, puis le mot
-    // masqué par-dessus. Ça marchait, et c'était une mauvaise idée : le mot
-    // existait DEUX FOIS dans l'arbre, et tout ce qui cherche un texte à
-    // l'écran, les essais en premier, en trouvait deux là où il doit n'y en
-    // avoir qu'un.
-    //
-    // `foreground` prend une peinture plutôt qu'une couleur, et les ombres
-    // qui font le contour se dessinent en dehors d'elle : le trait noir
-    // reste noir, sans qu'on ait à dessiner le mot une seconde fois.
-    if (!estMetal(couleur)) {
-      return Text(
-        texte,
-        textAlign: TextAlign.center,
-        maxLines: maxLines,
-        style: style.copyWith(color: couleur, shadows: contour),
-      );
-    }
-
-    // La hauteur du dégradé est celle des lettres : il doit se lire SUR le
-    // mot, et non sur la case qui l'entoure.
-    final hauteur = style.fontSize ?? 16;
-    return Text(
-      texte,
-      textAlign: TextAlign.center,
-      maxLines: maxLines,
-      style: style.copyWith(
-        shadows: contour,
-        foreground: peintureDe(couleur, Rect.fromLTWH(0, 0, 1, hauteur)),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Text(
+    texte,
+    textAlign: TextAlign.center,
+    maxLines: maxLines,
+    style: style.copyWith(color: couleur, shadows: contourDesLettres(couleur)),
+  );
 }
