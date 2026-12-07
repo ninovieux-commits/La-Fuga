@@ -30,6 +30,7 @@ import '../../net/socket_client.dart';
 import '../../state/settings.dart';
 import '../../theme/theme_assets.dart';
 import '../../theme/themes.dart';
+import '../metal.dart';
 import '../scale.dart';
 import '../suit_les_reglages.dart';
 import '../widgets/classement_volet.dart';
@@ -2136,18 +2137,21 @@ class MenuScreenState extends State<MenuScreen>
               // dix-sept thèmes, essayé à ×3, revenu à ×2,5 : « finalement 2,5
               // c'était pas mal. »
               height: S(kEpaisseurDuVoyant),
-              decoration: BoxDecoration(
-                // ÉTEINTE, ELLE EST GRISE COMME UNE TOUCHE, pas noire : elle
-                // appartient au menu, et seul son contour est noir — comme
-                // pour tout le reste. Nino : « la barre de séparation doit
-                // être grise comme les touches du menu. Seul le contour doit
-                // être noir. »
-                color: attend ? couleurAllumee(palette) : kGrisTouche,
+              // ALLUMÉE, ELLE EST EN COULEUR 1 — donc en métal quand le
+              // thème en a un : c'est un voyant, pas une exception.
+              //
+              // ÉTEINTE, ELLE EST GRISE COMME UNE TOUCHE, pas noire : elle
+              // appartient au menu, et seul son contour est noir — comme
+              // pour tout le reste. Nino : « la barre de séparation doit
+              // être grise comme les touches du menu. Seul le contour doit
+              // être noir. »
+              decoration: fondDe(
+                attend ? couleurAllumee(palette) : kGrisTouche,
                 // LA MOITIÉ DE SA HAUTEUR : les bouts sont donc parfaitement
                 // ronds, et le restent si l'épaisseur change encore.
-                borderRadius: BorderRadius.circular(S(kEpaisseurDuVoyant / 2)),
+                rayon: BorderRadius.circular(S(kEpaisseurDuVoyant / 2)),
                 // Le trait noir des touches, autour du voyant.
-                border: const Border.fromBorderSide(kTraitDeTouche),
+                bordure: const Border.fromBorderSide(kTraitDeTouche),
               ),
             ),
           ),

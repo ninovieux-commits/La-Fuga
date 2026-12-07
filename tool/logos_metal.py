@@ -26,6 +26,20 @@ FEUILLES = {
 }
 
 
+def _couvre(im, taille):
+    """La feuille mise a la taille du logo SANS deformation.
+
+    Les feuilles sont en paysage et le logo est carre : les etirer
+    aplatirait le grain dans un sens. On prend donc le plus grand des deux
+    rapports, puis on rogne au centre -- la meme regle que `BoxFit.cover`
+    du cote de l'application, pour que le grain soit le meme partout.
+    """
+    k = max(taille[0] / im.width, taille[1] / im.height)
+    im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    g = ((im.width - taille[0]) // 2, (im.height - taille[1]) // 2)
+    return im.crop((g[0], g[1], g[0] + taille[0], g[1] + taille[1]))
+
+
 def proche(p, c):
     return (abs(p[0] - c[0]) <= TOLERANCE
             and abs(p[1] - c[1]) <= TOLERANCE
@@ -36,10 +50,8 @@ def refais(nom):
     source = "tool/logos_source/logo_%s.webp" % nom
     cible = "assets/logos/logo_%s.webp" % nom
     logo = Image.open(source).convert("RGBA")
-    feuilles = {
-        k: Image.open(v).convert("RGB").resize(logo.size, Image.LANCZOS)
-        for k, v in FEUILLES.items()
-    }
+    feuilles = {k: _couvre(Image.open(v).convert("RGB"), logo.size)
+                for k, v in FEUILLES.items()}
 
     pixels = logo.load()
     tex = {k: v.load() for k, v in feuilles.items()}

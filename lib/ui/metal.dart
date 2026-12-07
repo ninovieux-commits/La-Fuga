@@ -22,6 +22,21 @@
 /// aucune n'est désavantagée. Le grain reste le même quelle que soit la
 /// taille de l'écran, ce que la découpe ne savait pas faire non plus.
 ///
+/// ## La forme SE DÉCOUPE dans la feuille, elle ne l'étire pas
+///
+/// La feuille couvre la forme — `BoxFit.cover` du côté des décorations, le
+/// plus grand des deux rapports du côté des dessins — puis ce qui dépasse
+/// est perdu. Jamais de déformation : un grain étiré dans un sens se voit
+/// autant qu'une photo écrasée.
+///
+/// C'est aussi pour cela que les feuilles sont en **paysage et en pleine
+/// résolution** (1376 × 768). Elles ont d'abord été recadrées en carré à
+/// 640 ; une touche large y entrait alors avec un fort agrandissement, et
+/// le grain enflait. Nino : « il faudrait que ça se découpe dans l'image
+/// plutôt dans ce sens là. Ainsi plusieurs éléments comme les touches par
+/// exemple auront un grain encore plus fin. » Une source plus large, c'est
+/// moins d'agrandissement, donc un grain plus fin — et c'est tout.
+///
 /// ## Le métal suit la COULEUR, et non le thème
 ///
 /// Les quatre valeurs ci-dessous n'existent nulle part ailleurs dans

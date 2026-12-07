@@ -394,8 +394,16 @@ salissure. Ce qui fait l'or, c'est le **grain** : des milliers de
 micro-reflets qui ne suivent aucune règle.
 
 `lib/ui/metal.dart` part donc de deux photographies de feuille
-(`assets/images/feuille_or.webp`, `feuille_argent.webp`, 640², ~95 Ko
+(`assets/images/feuille_or.webp`, `feuille_argent.webp`, 1376 × 768, ~215 Ko
 chacune) et en habille les formes.
+
+**La forme se découpe dans la feuille, elle ne l'étire pas** : la feuille
+couvre la forme, puis ce qui dépasse est perdu. Les images sont en paysage
+et en pleine résolution pour cette raison — elles ont d'abord été recadrées
+en carré à 640, et une touche large y entrait avec un fort agrandissement
+qui faisait enfler le grain. Nino : « il faudrait que ça se découpe dans
+l'image plutôt dans ce sens là. Ainsi plusieurs éléments comme les touches
+par exemple auront un grain encore plus fin. »
 
 **Règle, et non liste de cas.** Nino : « tout ce qui utilisait couleurs 1 et
 2 doit jouer le jeu. » Trois portes d'entrée, et tout passe par elles :
@@ -405,7 +413,7 @@ dessin déjà peint. Touches, pictogrammes, mots de touche, signes des pièces,
 hexagone du Chevalier, zones de ralliement, bandeaux, bandes de prises,
 bulles de discussion — ordinaires et criées —, avis d'enveloppe, pastilles
 de non-lus, cases de correspondance, ronds du choix de couleur, aperçus du
-composeur et bouton d'envoi.
+composeur, barre de séparation du menu et bouton d'envoi.
 
 **La transparence ne change pas la matière** : une touche éteinte est la
 même couleur avec moins d'opacité, et `estMetal` compare donc les trois
