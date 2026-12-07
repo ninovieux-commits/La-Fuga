@@ -471,10 +471,7 @@ class GameTopBar extends StatelessWidget {
       shape: formeDeTouche(BorderRadius.circular(radius)),
       child: Ink(
         decoration: estMetal(color)
-            ? BoxDecoration(
-                gradient: metal(color),
-                borderRadius: BorderRadius.circular(radius),
-              )
+            ? fondDe(color, rayon: BorderRadius.circular(radius))
             : null,
         child: InkWell(
           borderRadius: BorderRadius.circular(radius),

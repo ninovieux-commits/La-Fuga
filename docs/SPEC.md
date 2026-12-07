@@ -387,11 +387,30 @@ Impérial et Royal portent les deux mêmes couleurs : `217,178,76` et
 `191,191,204`. Nino : « dans l'idée c'était censé être or et argent », et
 posées à plat elles donnaient un jaune moutarde et un gris bleuté.
 
-**Un aplat ne peut pas faire un métal** : ce qui fait l'or, c'est le reflet.
-`lib/ui/metal.dart` pose donc un dégradé vertical — reflet haut, ton juste
-sous le milieu, ombre basse, remontée au ras du bord — partout où ces
-couleurs sont peintes : touches, pictogrammes, mots de touche, rosace,
-signes des pièces, zones de ralliement, bandeaux et aperçus du composeur.
+**Un aplat ne peut pas faire un métal**, et un dégradé calculé non plus —
+Nino, devant la première version : « c'est moche en fait avec cet effet
+d'ombre à la noix ». Une rampe clair-en-haut sombre-en-bas se lit comme une
+salissure. Ce qui fait l'or, c'est le **grain** : des milliers de
+micro-reflets qui ne suivent aucune règle.
+
+`lib/ui/metal.dart` part donc de deux photographies de feuille
+(`assets/images/feuille_or.webp`, `feuille_argent.webp`, 640², ~95 Ko
+chacune) et y **découpe** les formes, partout où ces couleurs sont peintes :
+touches, pictogrammes, mots de touche, signes des pièces, zones de
+ralliement, bandeaux, bandes de prises et aperçus du composeur.
+
+Le motif est **ancré sur le repère du dessin** et non recalé sur chaque
+forme : deux pièces voisines montrent deux morceaux voisins de la même
+feuille, et le reflet se poursuit de l'une à l'autre. Quarante pièces
+portant chacune le même petit carré d'or, l'œil le voit tout de suite.
+
+Le logo du menu est une **image** et non un dessin : `tool/logos_metal.py`
+refait `logo_imperial.webp` et `logo_royal.webp` en y posant la feuille,
+depuis les originaux gardés dans `tool/logos_source/`.
+
+Tant que les feuilles ne sont pas décodées — quelques images au démarrage —
+tout se peint à plat, c'est-à-dire exactement comme avant : rien ne
+clignote, rien ne manque.
 
 **Le métal suit la COULEUR, pas le thème.** Ces quatre valeurs n'existent
 nulle part ailleurs dans `kThemes` — un test le vérifie —, si bien qu'un

@@ -1,13 +1,13 @@
 /// L'or et l'argent d'Impérial et de Royal.
 ///
-/// Nino : « les couleurs système des thèmes royal et impérial sont jaune et
-/// gris. Dans l'idée c'était censé être or et argent. » Puis : « toutes les
-/// couleurs grises et jaunes des thèmes royal et impérial doivent passer en
-/// argent et or. »
+/// Nino : « dans l'idée c'était censé être or et argent », puis, devant un
+/// dégradé calculé : « c'est moche en fait avec cet effet d'ombre à la
+/// noix », et enfin, deux photographies de feuille en main : « ça serait
+/// possible que les choses se découpent là-dedans ? »
 ///
-/// Un aplat ne peut pas faire un métal — c'est le reflet qui le fait. Ce qui
-/// se vérifie ici : que le reflet se pose là où il faut, qu'il ne se pose
-/// nulle part ailleurs, et qu'il n'abîme rien au passage.
+/// Ce qui se vérifie ici : que la matière se pose là où il faut, qu'elle ne
+/// se pose nulle part ailleurs, qu'elle n'abîme rien au passage — et que le
+/// jeu s'affiche normalement tant qu'elle n'est pas décodée.
 library;
 
 import 'package:flutter/material.dart';
@@ -18,6 +18,8 @@ import 'package:lafuga/ui/widgets/fuga_button.dart';
 import 'package:lafuga/ui/widgets/picto_touche.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('Reconnaître un métal', () {
     test('les quatre couleurs des deux thèmes en sont', () {
       for (final palette in [kThemes['imperial']!, kThemes['royal']!]) {
@@ -56,88 +58,93 @@ void main() {
       expect(estMetal(kFugaGrey), isFalse);
       expect(estMetal(const Color(0xFFFFFFFF)), isFalse);
     });
+
+    test('chaque métal sait de quelle feuille il vient', () {
+      expect(feuilleDe(kOr), contains('feuille_or'));
+      expect(feuilleDe(kOrEteint), contains('feuille_or'));
+      expect(feuilleDe(kArgent), contains('feuille_argent'));
+      expect(feuilleDe(kArgentEteint), contains('feuille_argent'));
+      expect(feuilleDe(kGrisTouche), isNull);
+    });
   });
 
-  group('Le reflet', () {
-    test('va du clair au sombre, et remonte au ras du bord', () {
-      final d = metal(kOr);
-      double clarte(Color c) => c.computeLuminance();
-      expect(
-        clarte(d.colors.first),
-        greaterThan(clarte(kOr)),
-        reason: 'le haut est un reflet',
-      );
-      expect(
-        clarte(d.colors[3]),
-        lessThan(clarte(kOr)),
-        reason: 'le bas est une ombre',
-      );
-      expect(
-        clarte(d.colors.last),
-        greaterThan(clarte(d.colors[3])),
-        reason: "le bord remonte : c'est lui qui donne l'épaisseur",
-      );
-      expect(d.begin, Alignment.topCenter);
-      expect(d.end, Alignment.bottomCenter);
+  group('Tant que les feuilles ne sont pas décodées', () {
+    setUp(() {
+      oublieLesMotifs();
+      oublieLesFeuilles();
     });
 
-    test('un fond ordinaire reste un aplat', () {
-      final fond = fondDe(kGrisTouche);
-      expect(fond.gradient, isNull);
-      expect(fond.color?.toARGB32(), kGrisTouche.toARGB32());
+    test('tout se peint à plat, comme avant', () {
+      const zone = Rect.fromLTWH(0, 0, 40, 40);
+      final p = peintureDe(kOr, zone);
+      expect(p.shader, isNull);
+      expect(p.color.toARGB32(), kOr.toARGB32());
     });
 
-    test('un fond de métal est un dégradé, sans couleur plate', () {
+    test('et un fond garde sa couleur', () {
       final fond = fondDe(kArgent);
-      expect(fond.gradient, isNotNull);
+      expect(fond.image, isNull);
+      expect(fond.color?.toARGB32(), kArgent.toARGB32());
+    });
+
+    testWidgets('un dessin passe sans masque', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: EnMetal(couleur: kOr, child: SizedBox(width: 10, height: 10)),
+        ),
+      );
+      expect(find.byType(ShaderMask), findsNothing);
+    });
+  });
+
+  group('Une fois les feuilles décodées', () {
+    setUpAll(() async {
+      oublieLesMotifs();
+      oublieLesFeuilles();
+      await chargeLesFeuilles();
+    });
+
+    test('les deux sont prêtes', () => expect(feuillesPretes, isTrue));
+
+    test('la peinture porte le motif, non la couleur', () {
+      const zone = Rect.fromLTWH(0, 0, 40, 40);
+      expect(peintureDe(kOr, zone).shader, isNotNull);
+      expect(peintureDe(kGrisTouche, zone).shader, isNull);
+    });
+
+    test('un métal éteint est la même feuille, dans l’ombre', () {
+      const zone = Rect.fromLTWH(0, 0, 40, 40);
+      expect(peintureDe(kOrEteint, zone).colorFilter, isNotNull);
+      expect(peintureDe(kOr, zone).colorFilter, isNull);
+    });
+
+    test('le même motif n’est fabriqué qu’une fois', () {
+      // LA FLUIDITÉ PASSE AVANT LE DÉCOR : quarante pièces à soixante images
+      // par seconde, ce seraient des milliers de motifs fabriqués par seconde
+      // pour peindre exactement la même chose.
+      expect(identical(motifDe(kOr), motifDe(kOr)), isTrue);
+      expect(identical(motifDe(kOr), motifDe(kArgent)), isFalse);
+      // L'or vif et l'or éteint partagent la feuille, pas le motif : c'est le
+      // filtre qui les sépare, et il se pose sur la peinture.
+      expect(motifDe(kOrEteint), isNotNull);
+    });
+
+    test('une zone vide ne peint rien de spécial', () {
+      expect(peintureDe(kOr, Rect.zero).shader, isNull);
+    });
+
+    test('un fond de métal porte la feuille, sans couleur plate', () {
+      final fond = fondDe(kOr);
+      expect(fond.image, isNotNull);
       expect(
         fond.color,
         isNull,
         reason: 'une décoration ne peut porter les deux',
       );
+      expect(fondDe(kGrisTouche).image, isNull);
     });
 
-    test('une peinture de métal porte un shader, pas une couleur', () {
-      const zone = Rect.fromLTWH(0, 0, 40, 40);
-      expect(peintureDe(kOr, zone).shader, isNotNull);
-      expect(peintureDe(kGrisTouche, zone).shader, isNull);
-      // Comparée sur ses octets : une couleur relue d'une peinture ne vaut
-      // pas celle qu'on y a posée, Flutter la reconstruisant en flottants.
-      expect(
-        peintureDe(kGrisTouche, zone).color.toARGB32(),
-        kGrisTouche.toARGB32(),
-      );
-    });
-
-    test('le même reflet n’est fabriqué qu’une fois', () {
-      // LA FLUIDITÉ PASSE AVANT LE DÉCOR : quarante pièces à soixante images
-      // par seconde, ce sont deux mille quatre cents dégradés par seconde
-      // refaits pour redessiner la même chose.
-      const zone = Rect.fromLTWH(0, 0, 40, 40);
-      final premier = peintureDe(kOr, zone).shader;
-      final second = peintureDe(kOr, zone).shader;
-      expect(identical(premier, second), isTrue);
-
-      // Une autre zone, ou une autre couleur, en demande bien un autre.
-      expect(
-        identical(
-          premier,
-          peintureDe(kOr, const Rect.fromLTWH(0, 0, 41, 40)).shader,
-        ),
-        isFalse,
-      );
-      expect(identical(premier, peintureDe(kArgent, zone).shader), isFalse);
-    });
-
-    test('une zone vide ne fabrique pas de shader', () {
-      // `createShader` sur un rectangle plat lève : mieux vaut un aplat
-      // qu'une exception au milieu d'un dessin.
-      expect(peintureDe(kOr, Rect.zero).shader, isNull);
-    });
-  });
-
-  group('Les touches', () {
-    testWidgets('une touche d’or porte le dégradé', (tester) async {
+    testWidgets('une touche d’or est habillée de la feuille', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -145,12 +152,12 @@ void main() {
           ),
         ),
       );
-      final fonds = tester
+      final habits = tester
           .widgetList<Ink>(find.byType(Ink))
-          .where((i) => i.decoration is BoxDecoration)
-          .map((i) => i.decoration! as BoxDecoration)
-          .where((d) => d.gradient != null);
-      expect(fonds, isNotEmpty, reason: 'le fond est un métal');
+          .map((i) => i.decoration)
+          .whereType<BoxDecoration>()
+          .where((d) => d.image != null);
+      expect(habits, isNotEmpty);
     });
 
     testWidgets('une touche grise reste plate', (tester) async {
@@ -165,15 +172,11 @@ void main() {
           ),
         ),
       );
-      final material = tester.widget<Material>(
-        find.byType(Material).at(1), // le premier est celui du Scaffold
-      );
+      final material = tester.widget<Material>(find.byType(Material).at(1));
       expect(material.color?.toARGB32(), kGrisTouche.toARGB32());
     });
-  });
 
-  group('Un mot d’or', () {
-    testWidgets('n’existe qu’une fois à l’écran', (tester) async {
+    testWidgets('un mot d’or n’existe qu’une fois à l’écran', (tester) async {
       // On a d'abord superposé deux textes — le contour, puis le mot masqué.
       // Tout ce qui cherche un texte en trouvait alors deux, et une touche
       // devenait impossible à désigner.
@@ -191,7 +194,7 @@ void main() {
       expect(find.text('+'), findsOneWidget);
     });
 
-    testWidgets('garde son contour noir', (tester) async {
+    testWidgets('et garde son contour noir', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -208,7 +211,7 @@ void main() {
       expect(
         style.foreground?.shader,
         isNotNull,
-        reason: "l'encre même est le dégradé",
+        reason: "l'encre est la feuille",
       );
       expect(
         style.color,

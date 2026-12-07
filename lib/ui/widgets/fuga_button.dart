@@ -181,10 +181,7 @@ class FugaButton extends StatelessWidget {
       shape: formeDeTouche(BorderRadius.circular(r)),
       child: Ink(
         decoration: estMetal(color)
-            ? BoxDecoration(
-                gradient: metal(color),
-                borderRadius: BorderRadius.circular(r),
-              )
+            ? fondDe(color, rayon: BorderRadius.circular(r))
             : null,
         child: InkWell(
           borderRadius: BorderRadius.circular(r),

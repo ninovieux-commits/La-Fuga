@@ -30,6 +30,7 @@ import 'package:lafuga/net/online_client.dart';
 import 'package:lafuga/net/online_service.dart';
 import 'package:lafuga/state/settings.dart';
 import 'package:lafuga/theme/theme_assets.dart';
+import 'package:lafuga/ui/metal.dart';
 import 'package:lafuga/ui/scale.dart';
 import 'package:lafuga/ui/screens/menu_screen.dart';
 import 'package:lafuga/ui/screens/replay_screen.dart';
@@ -146,6 +147,8 @@ Future<void> main() async {
             );
           await police.load();
         }
+        // Les feuilles d'or et d'argent : sans elles tout se peint à plat.
+        await chargeLesFeuilles();
       });
 
       await tester.pumpWidget(
@@ -179,6 +182,11 @@ Future<void> main() async {
           'assets/images/deepgrey_silhouette.webp',
           'assets/images/plus.webp',
           'assets/images/titre.webp',
+          // Les feuilles d'or et d'argent : le fond des touches passe par une
+          // image d'asset, qui se résout en différé. Sans ce préchargement,
+          // l'aperçu photographie une touche vide.
+          'assets/images/feuille_or.webp',
+          'assets/images/feuille_argent.webp',
         ]) {
           await precacheImage(AssetImage(asset), contexte);
         }
@@ -233,6 +241,8 @@ Future<void> main() async {
             );
           await police.load();
         }
+        // Les feuilles d'or et d'argent : sans elles tout se peint à plat.
+        await chargeLesFeuilles();
       });
 
       await tester.pumpWidget(
@@ -252,12 +262,14 @@ Future<void> main() async {
         for (final e in images) {
           await precacheImage((e.widget as Image).image, e);
         }
+        final contexte = tester.element(find.byType(ReplayScreen));
         final fond = imagesFor(Settings.instance.themeAxes.general)?.background;
-        if (fond != null) {
-          await precacheImage(
-            AssetImage(fond),
-            tester.element(find.byType(ReplayScreen)),
-          );
+        for (final asset in [
+          if (fond != null) fond,
+          'assets/images/feuille_or.webp',
+          'assets/images/feuille_argent.webp',
+        ]) {
+          await precacheImage(AssetImage(asset), contexte);
         }
       });
       await tester.pumpAndSettle();
