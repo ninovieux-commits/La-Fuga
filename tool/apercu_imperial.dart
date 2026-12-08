@@ -177,7 +177,9 @@ Future<void> main() async {
 
   final nom = Platform.environment['APERCU_NOM'] ?? 'actuel';
 
-  for (final theme in ['imperial', 'royal']) {
+  final themes = (Platform.environment['APERCU_THEMES'] ?? 'imperial,royal')
+      .split(',');
+  for (final theme in themes) {
     testWidgets('aperçu $nom — $theme', (tester) async {
       // ignore: invalid_use_of_visible_for_testing_member
       SharedPreferences.setMockInitialValues({

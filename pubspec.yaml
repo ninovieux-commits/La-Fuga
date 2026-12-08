@@ -71,6 +71,7 @@ flutter:
     - assets/themes/themedragon/
     - assets/themes/themefleurs/
     - assets/themes/themeinsectes/
+    - assets/themes/themepirate/
   fonts:
     - family: NotoSansCJK
       fonts:

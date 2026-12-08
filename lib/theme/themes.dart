@@ -156,6 +156,18 @@ const Map<String, ThemePalette> kThemes = {
     menu: Color.fromRGBO(148, 61, 82, 1),
     grid: Color.fromRGBO(87, 26, 43, 1),
   ),
+  // Pirate : l'or et l'argent des deux autres, sur une mer d'encre. Le
+  // plateau et le fond du menu sont des images ; ces trois couleurs-là ne
+  // servent qu'à la grille et aux écrans qui n'en portent pas.
+  'pirate': ThemePalette(
+    clair: Color.fromRGBO(217, 178, 76, 1),
+    fonce: Color.fromRGBO(191, 191, 204, 1),
+    clairDim: Color.fromRGBO(107, 89, 38, 1),
+    fonceDim: Color.fromRGBO(94, 94, 102, 1),
+    board: Color.fromRGBO(26, 58, 74, 1),
+    menu: Color.fromRGBO(38, 74, 92, 1),
+    grid: Color.fromRGBO(0, 0, 0, 1),
+  ),
   'royal': ThemePalette(
     clair: Color.fromRGBO(217, 178, 76, 1),
     fonce: Color.fromRGBO(191, 191, 204, 1),
@@ -280,6 +292,7 @@ const List<String> kThemeOrder = [
   'arcenciel',
   'etoile',
   'medieval',
+  'pirate',
   'fleur',
   'insectes',
   'dragon',
@@ -296,6 +309,7 @@ const Map<String, String> kThemeLabels = {
   'spatial': 'Spatial',
   'imperial': 'Impérial',
   'royal': 'Royal',
+  'pirate': 'Pirate',
   'terre': 'Terre',
   'bonbon': 'Bonbon',
   'arcenciel': 'Arc-en-ciel',

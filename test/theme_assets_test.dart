@@ -14,13 +14,14 @@ import 'package:test/test.dart';
 
 void main() {
   group('Table des images', () {
-    test('les cinq thèmes à images sont déclarés', () {
+    test('les six thèmes à images sont déclarés', () {
       expect(kThemeImages.keys.toSet(), {
         'medieval',
         'fleur',
         'insectes',
         'dragon',
         'deepgrey',
+        'pirate',
       });
     });
 

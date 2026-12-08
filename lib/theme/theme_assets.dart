@@ -42,6 +42,34 @@ final class ThemeImages {
 
 /// Images par thème. Un thème absent se dessine en rendu géométrique.
 const Map<String, ThemeImages> kThemeImages = {
+  'pirate': ThemeImages(
+    background: 'assets/themes/themepirate/fond.webp',
+    board: 'assets/themes/themepirate/plateau.webp',
+    pieces: {
+      // Le navire a CROIX pour le Soldat, celui a SAUTOIR pour le Garde :
+      // l'un s'active a l'orthogonale, l'autre a la diagonale, et leurs
+      // voiles le disent.
+      (PieceType.heritier, Camp.blanc):
+          'assets/themes/themepirate/heritierblanc.webp',
+      (PieceType.heritier, Camp.noir):
+          'assets/themes/themepirate/heritiernoir.webp',
+      (PieceType.nurse, Camp.blanc):
+          'assets/themes/themepirate/nurseblanc.webp',
+      (PieceType.nurse, Camp.noir): 'assets/themes/themepirate/nursenoir.webp',
+      (PieceType.soldat, Camp.blanc):
+          'assets/themes/themepirate/soldatblanc.webp',
+      (PieceType.soldat, Camp.noir):
+          'assets/themes/themepirate/soldatnoir.webp',
+      (PieceType.garde, Camp.blanc):
+          'assets/themes/themepirate/gardeblanc.webp',
+      (PieceType.garde, Camp.noir): 'assets/themes/themepirate/gardenoir.webp',
+      (PieceType.chevalier, Camp.blanc):
+          'assets/themes/themepirate/chevalierblanc.webp',
+      (PieceType.chevalier, Camp.noir):
+          'assets/themes/themepirate/chevaliernoir.webp',
+    },
+    cornerRadius: 0.35,
+  ),
   'medieval': ThemeImages(
     background: 'assets/themes/themebataille/fond.webp',
     board: 'assets/themes/themebataille/plateau.webp',
